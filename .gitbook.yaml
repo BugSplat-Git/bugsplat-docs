@@ -123,3 +123,4 @@ redirects:
   api-reference/mcp-server/cursor: introduction/development/web-services/mcp-server/cursor.md
   api-reference/mcp-server/codex: introduction/development/web-services/mcp-server/codex.md
   api-reference/mcp-server/chatgpt: introduction/development/web-services/mcp-server/chatgpt.md
+  platforms/electron: sdks/desktop/electron.md
