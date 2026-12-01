@@ -36,6 +36,14 @@ First, users can filter the crashes using the [Searching](searching/search.md) a
 
 Second, users can select different data types using the **Column Visibility** dropdown to change what data is visible.
 
+You can also resize and reorder the columns:
+
+* Drag the divider between two column headers to change a column's width. Hold the pointer at the right edge of the table and the table scrolls, so the last column can grow wider than the screen.
+* Drag a column's name in the header to move the column. With the keyboard, press Tab until a column's name is focused, then press **Alt+Shift+Left Arrow** or **Alt+Shift+Right Arrow**. The checkbox and expand columns stay at the left.
+* After you move a column, a **Reset column order** button (the circular arrow) appears next to **Column Visibility**. Click it to put the columns back in their default order.
+
+Each table keeps its column order, widths, and visibility in your browser, so they're the same the next time you open the page in that browser.
+
 Third, users can sort by ascending or descending order in a column by clicking on the header text of that column.
 
 Fourth, users can click the **>** on each individual row to expand that row and view more details about a specific crash. These details include crash metadata, the call stack of the crashing thread, and a list of files that were attached to the crash report.
@@ -88,7 +96,7 @@ The [Summary](https://app.bugsplat.com/v2/summary) page shows a view of an appli
 
 You can group by other levels of the call stack as well to differentiate defects using [Crash Grouping](grouping-crashes.md).
 
-The **Summary** page allows for similar table navigation as the [Crashes](using-the-app.md#crashes) page. Users can search, manipulate column size, alter column visibility, and expand rows.
+The **Summary** page allows for similar table navigation as the [Crashes](using-the-app.md#crashes) page. Users can search, resize, reorder, and hide columns, and expand rows.
 
 ![](../../.gitbook/assets/summary-page.png)
 
