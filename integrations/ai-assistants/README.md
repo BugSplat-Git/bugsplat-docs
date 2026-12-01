@@ -1,7 +1,7 @@
 ---
 description: >-
-  Connect Claude, Claude Code, Cursor, Codex, or ChatGPT to your BugSplat crash
-  data through BugSplat's hosted MCP server.
+  Connect Claude, Claude Code, Grok Build, Codex, or ChatGPT to your BugSplat
+  crash data through BugSplat's hosted MCP server.
 ---
 
 # AI Assistants
@@ -18,8 +18,8 @@ Each page has the setup steps for one client:
 [claude-code.md](../../introduction/development/web-services/mcp-server/claude-code.md)
 {% endcontent-ref %}
 
-{% content-ref url="../../introduction/development/web-services/mcp-server/cursor.md" %}
-[cursor.md](../../introduction/development/web-services/mcp-server/cursor.md)
+{% content-ref url="../../introduction/development/web-services/mcp-server/grok-build.md" %}
+[grok-build.md](../../introduction/development/web-services/mcp-server/grok-build.md)
 {% endcontent-ref %}
 
 {% content-ref url="../../introduction/development/web-services/mcp-server/codex.md" %}

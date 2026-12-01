@@ -93,7 +93,7 @@
 * [AI Assistants](integrations/ai-assistants/README.md)
   * [Connect Claude to BugSplat](introduction/development/web-services/mcp-server/claude.md)
   * [Connect Claude Code to BugSplat](introduction/development/web-services/mcp-server/claude-code.md)
-  * [Connect Cursor to BugSplat](introduction/development/web-services/mcp-server/cursor.md)
+  * [Connect Grok Build to BugSplat](introduction/development/web-services/mcp-server/grok-build.md)
   * [Connect Codex to BugSplat](introduction/development/web-services/mcp-server/codex.md)
   * [Connect ChatGPT to BugSplat](introduction/development/web-services/mcp-server/chatgpt.md)
 * [Configurable Alerts](integrations/messanger-apps/README.md)
