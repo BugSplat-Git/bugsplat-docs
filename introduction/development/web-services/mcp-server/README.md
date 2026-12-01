@@ -13,7 +13,7 @@ Ask your AI assistant which crash groups showed up in your latest build, and it 
 https://api.bugsplat.com/mcp
 ```
 
-Add the address to Claude, Claude Code, Cursor, Codex, ChatGPT, or any other MCP client that connects to remote servers and signs in with OAuth.
+Add the address to Claude, Claude Code, Grok Build, Codex, ChatGPT, or any other MCP client that connects to remote servers and signs in with OAuth.
 
 The first time your assistant connects, your browser opens BugSplat's sign-in page. After you sign in, the server works with your own BugSplat permissions: the assistant can read every database your login can open. You don't create a Client ID and Client Secret for each database the way you do for the [REST API](../oauth2.md), where each pair belongs to one database.
 
@@ -31,13 +31,15 @@ Each page has the setup steps for one client:
 | --- | --- |
 | Claude and Claude Desktop | [Connect Claude to BugSplat](claude.md) |
 | Claude Code | [Connect Claude Code to BugSplat](claude-code.md) |
-| Cursor | [Connect Cursor to BugSplat](cursor.md) |
+| Grok Build | [Connect Grok Build to BugSplat](grok-build.md) |
 | Codex | [Connect Codex to BugSplat](codex.md) |
 | ChatGPT | [Connect ChatGPT to BugSplat](chatgpt.md) |
 
 ## The BugSplat CLI
 
 The [BugSplat CLI](../bugsplat-cli.md) runs the same tools from a terminal or a script: `bugsplat groups list` returns what the `list-groups` tool returns. Use it where there is no MCP client, such as a build script or a CI job.
+
+BugSplat's MCP server pairs well with the [BugSplat CLI](../bugsplat-cli.md), which finds and uploads missing symbol files. When the stack frames of a crash report have no function names, BugSplat usually doesn't have the symbol files for that version. `bugsplat symbols find` searches your build folders for symbol files by debug id or file name, and `bugsplat symbols upload` uploads them under the application name and version the report shows. Run the commands yourself or let a coding agent run them, then ask your assistant to process the report again with [`reprocess-report`](tools.md#reprocess-report).
 
 ## The bugsplat-mcp package
 

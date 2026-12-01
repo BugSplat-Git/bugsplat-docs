@@ -7,7 +7,7 @@ description: >-
 
 # For AI Coding Agents
 
-You can hand a BugSplat integration to a coding agent such as Claude Code, Cursor or GitHub Copilot. This page lists what the agent needs from you, where it can download each SDK without signing in, and how it can confirm that a test crash reached your database.
+You can hand a BugSplat integration to a coding agent such as Claude Code, Grok Build or GitHub Copilot. This page lists what the agent needs from you, where it can download each SDK without signing in, and how it can confirm that a test crash reached your database.
 
 If you are an agent, work through the sections in order, and ask the developer for everything in the first section before you change any code.
 
