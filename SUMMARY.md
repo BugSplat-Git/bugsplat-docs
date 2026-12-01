@@ -129,6 +129,7 @@
   * [Table Filtering](introduction/development/searching/search.md)
   * [Table Grouping](introduction/development/searching/grouping.md)
 * [Grouping Crashes](introduction/development/grouping-crashes.md)
+* [Stack Explorer](introduction/development/stack-explorer.md)
 * [Commenting](introduction/development/commenting.md)
 * [Production](introduction/production/README.md)
   * [Versions](introduction/production/managing-versions.md)
