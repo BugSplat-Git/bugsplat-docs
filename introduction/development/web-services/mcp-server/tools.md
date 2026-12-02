@@ -90,10 +90,13 @@ The **Crash Archive** line is a download link to the zip your app uploaded for t
 
 The **Processing** line says how far the report has been processed: still processing, processed for the crashing thread only, or fully processed. If the report is still processing, your assistant calls `get-report` again shortly. If the report was processed for the crashing thread only, [`reprocess-report`](#reprocess-report) requests full processing.
 
+The **Modules** section appears once the report is fully processed. It gives the number of modules in the report and how many have missing symbols, then lists the modules that have missing symbols and at least one stack frame in a thread. Each module is listed with its debug id, which identifies the exact build of the symbol file it needs. Upload those symbol files, then call [`reprocess-report`](#reprocess-report). Set `modules` to `all` to list every module with its symbol status: loaded, missing, or unknown.
+
 | Argument | Type | Description |
 | -------- | ---- | ----------- |
 | id<mark style="color:red;">\*</mark> | integer | Crash id, from `list-reports` or `get-group` |
 | database | string | Database to read |
+| modules | string | `missing`, the default, lists the modules that have missing symbols and stack frames. `all` lists every module. |
 
 ## reprocess-report
 
