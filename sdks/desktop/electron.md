@@ -12,6 +12,7 @@ BugSplat's [`@bugsplat/electron`](https://github.com/BugSplat-Git/bugsplat-elect
 * **JavaScript errors** in the main process and in every renderer. Renderer reports travel to the main process over IPC, so no Content Security Policy changes are required.
 * **Error chains**: an error's `cause` (and an `AggregateError`'s `errors`) is posted with it from main and from renderers, and BugSplat shows each linked error as a `Caused by:` row with its own stack. See [Error Chains](../web/javascript.md#error-chains).
 * **Renderer hangs**, with the JavaScript call stack that was running when the page stopped responding.
+* **Experimental hang reports**, off by default: a minidump of a renderer that hangs outside JavaScript, and the JavaScript stack of a hung main process. See [Experimental hang reports](#experimental-hangs).
 * **Out-of-memory crashes**, with the JavaScript stack, heap statistics and OOM location as searchable attributes (Electron 42.10.1 and later).
 * **One identity everywhere**: the user, email, application key, description and attributes you set in main or in a renderer are applied to native crash keys in every process and to every JavaScript report.
 
@@ -95,7 +96,7 @@ init({
 });
 ```
 
-The [README](https://github.com/BugSplat-Git/bugsplat-electron#configuration) documents every option, including `native` (the `crashReporter.start` options), `preload`, `processGone`, `unresponsive` and `beforePost`.
+The [README](https://github.com/BugSplat-Git/bugsplat-electron#configuration) documents every option, including `native` (the `crashReporter.start` options), `preload`, `processGone`, `unresponsive` and `beforePost`. The two experimental hang options are described in [Experimental hang reports](#experimental-hangs).
 
 The client returned by `init` exposes the same API in the main process and in renderers:
 
@@ -156,7 +157,9 @@ Navigate to the [Crashes](https://app.bugsplat.com/v2/crashes) page in BugSplat.
 | Native crash (main, renderer, GPU, utility, `.node` addon)                                         | Electron `crashReporter` (Crashpad)                                        | Minidump with native call stacks and your crash keys            |
 | JavaScript error in main                                                                           | `uncaughtException` / `unhandledRejection`                                 | JavaScript report                                               |
 | JavaScript error in a renderer                                                                     | `window` `error` / `unhandledrejection` → preload bridge → IPC → main      | JavaScript report with the renderer call stack, URL and title   |
-| Renderer hang                                                                                      | `unresponsive` + `WebFrameMain.collectJavaScriptCallStack()`               | `RendererUnresponsive` report grouped by the hung JS frame      |
+| Renderer hang (UI served from a custom protocol)                                                   | `unresponsive` + `WebFrameMain.collectJavaScriptCallStack()`               | `RendererUnresponsive` report grouped by the hung JS frame      |
+| Renderer hang outside JavaScript (experimental, `experimentalNativeRendererHangs`)                 | `unresponsive` + `webContents.forcefullyCrashRenderer()`                   | Minidump of the hung renderer                                   |
+| Main-process hang (experimental, `experimentalMainProcessHangs`)                                   | Watchdog worker thread + `inspector` `Debugger.pause`                      | `MainProcessUnresponsive` report grouped by main's stuck JS frame |
 | Renderer out of memory                                                                             | Electron ≥ 42.10.1 writes `electron.v8-oom.*` crash keys                   | Minidump with `electron.v8-oom.stack` and heap statistics       |
 | Renderer/child process exit without a minidump (`abnormal-exit`, `launch-failed`, `integrity-failure`) | `render-process-gone` / `child-process-gone`                          | `RenderProcessGone` / `ChildProcessGone` report                 |
 
@@ -166,7 +169,7 @@ A native crash report contains native frames from the minidump; JavaScript frame
 
 * Electron's default sandbox and context isolation are fully supported. BugSplat's preload is registered automatically with `session.registerPreloadScript`; you don't need to change your own preload.
 * No `connect-src` entry in your Content Security Policy is required: renderer reports are posted by the main process.
-* **Hang call stacks** require the page to opt in with the `Document-Policy: include-js-call-stacks-in-crash-reports` response header. Pages loaded with `loadFile` (`file://`) can't set headers, so serve your UI from a custom scheme and add the header with the `withJsCallStackPolicy` helper:
+* **Hang call stacks** require the page to opt in with the `Document-Policy: include-js-call-stacks-in-crash-reports` response header. Hangs of pages without the header aren't reported, and the SDK logs a warning the first time. Pages loaded with `loadFile` (`file://`) can't set headers, so serve your UI from a custom scheme and add the header with the `withJsCallStackPolicy` helper:
 
 ```typescript
 import { withJsCallStackPolicy } from '@bugsplat/electron';
@@ -180,6 +183,42 @@ protocol.handle('app', async (request) => {
 ```
 
 * If your renderer is built with React or Angular, keep using [@bugsplat/react](../web/react.md) or [bugsplat-ng](../web/angular.md) for component-tree errors. The renderer client is a `BugSplat` instance, so `@bugsplat/react`'s `ErrorBoundary` can reuse it via `scope={{ getClient }}`.
+
+## Experimental hang reports 🧪 <a href="#experimental-hangs" id="experimental-hangs"></a>
+
+Two options report hangs that the default hang reports can't see. Both are off by default:
+
+```typescript
+init({
+    database: 'fred',
+    experimentalNativeRendererHangs: true, // minidump of a renderer hung outside JavaScript
+    experimentalMainProcessHangs: true,    // JavaScript stack of a hung main process
+});
+```
+
+### Renderer hangs outside JavaScript
+
+A renderer can hang while no JavaScript is running, for example in a blocking native call or a deadlock. Electron can't collect a JavaScript stack then, so no hang report is sent. With `experimentalNativeRendererHangs: true`, `@bugsplat/electron` ends the hung renderer with `webContents.forcefullyCrashRenderer()`, and BugSplat receives a minidump of it:
+
+* On macOS and Windows, the minidump's main thread shows where the renderer was stuck. On macOS, the minidump is uploaded the next time the app starts.
+* On Linux, the renderer crashes on its IO thread, so the IO thread is the crashing thread and the hung main thread appears beside it.
+* Mac App Store builds can't write the minidump, so the renderer is left running there.
+
+The page goes away, as it does when the user clicks Chromium's **Exit page** button. A renderer is ended only when collecting its JavaScript stack timed out. If the stack couldn't be collected for another reason, such as a page without the `Document-Policy` header, the hang may still be in JavaScript, so the renderer keeps running.
+
+### Main-process hangs
+
+When the main process blocks, every window freezes and the main process can't report its own hang. With `experimentalMainProcessHangs: true`, a watchdog on a Node worker thread checks on the main process. When the main process hasn't answered for 5 seconds, the watchdog pauses it with the inspector, reads its JavaScript stack and resumes it. BugSplat receives a `MainProcessUnresponsive` report with that stack, at most one per stall and one per minute.
+
+* **Stuck in JavaScript** (a long loop or heavy computation): the stack shows the running function.
+* **Stuck in a native call** (`execSync`, synchronous `fs` calls on a slow disk, a `.node` addon): the stack is read when the call returns. A native call that never returns isn't reported.
+* **Who sends the report:** if the main process recovers within a second, it sends the report like any other. Otherwise the watchdog sends it, unless you set `beforePost` or a `transport` other than `'node'`. In that case the watchdog saves the report, and the main process sends it through your `beforePost` and transport when it recovers or the next time the app starts. A saved report keeps the database, version and identity of the run that hung.
+* **Sync dialogs aren't hangs:** `dialog.showMessageBoxSync()`, `showOpenDialogSync()`, `showSaveDialogSync()` and `showErrorBox()` wait for the user. Call `init` before any of your code keeps its own reference to these methods, so `@bugsplat/electron` can tell the watchdog when one is open.
+* **No reports** while the inspector is listening (`--inspect`), across system sleep, or after `will-quit`.
+
+The watchdog works from `app.asar` and in bundled apps. Until the main process stalls, it costs one idle worker thread (about 11 MB).
+
+See the [README](https://github.com/BugSplat-Git/bugsplat-electron#readme) for the attributes these reports carry.
 
 ## Symbols and source maps 🗺️
 
