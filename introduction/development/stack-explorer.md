@@ -12,17 +12,17 @@ The summary at the top shows the group's ID, the function at the top of the stac
 
 ## Treemap
 
-The treemap at the top gives each distinct call stack in the group a box, sized by its crash count, so the biggest boxes are the stacks that crash most often. Stacks that share callers sit next to each other in the same color. The legend beside the treemap lists those callers and their crash counts.
+The treemap at the top gives each distinct call stack in the group a box, sized by its crash count, so the biggest boxes are the stacks that crash most often. Stacks that share callers sit next to each other in the same color. The legend beside the treemap lists those callers and their crash counts. Hover over a caller in the legend to see its full name and file.
 
 Each box is labeled with the frame where its stack branches off from the others in the group, along with its file and crash count when the box has room. Hover over a box to see its full call path.
 
-On a wide screen, the treemap and the bar under it stay at the top of the page while you scroll through the tree, so they're in view however deep the stacks go.
+On a wide screen, the treemap, the bar under it and the tree's toolbar stay at the top of the page while you scroll through the tree, so they're in view however deep the stacks go. On a short window or a phone, only the tree's toolbar stays at the top.
 
 ## Tree
 
 The tree below the treemap starts at the function at the top of the stack and lists its callers below it, one frame per row. A row shows the function, its file and line, how many crashes passed through that frame, and that frame's share of the group's crashes, drawn as a bar. Hover over the file name to see the full path.
 
-A frame with only one caller is listed at the same indent as that caller, joined to it by a thin line, so a stretch of the stack with no branches reads like an ordinary call stack. The tree indents only where a stack branches into two or more callers. Those branch points have an arrow that opens or closes the callers below them.
+A frame with only one caller is listed at the same indent as that caller, joined to it by a thin line, so a stretch of the stack with no branches reads like an ordinary call stack. The tree indents only where a stack branches into two or more callers. Those branch points have an arrow that opens or closes the callers below them, and a line from each branch point leads to the first frame of each of its call paths.
 
 The toolbar at the top of the tree holds its controls. Use **Depth** to choose how many branch points to open along each path: click **−** or **+**, or type a number. The number after **of** is the most branch points on any path in the group. **All** opens every branch point. Click **Expand busiest path** to open the path with the most crashes all the way to the bottom of the stack and select its last frame.
 
@@ -43,3 +43,5 @@ The Crashes page also applies any application and version selections you've made
 ## Large crash groups
 
 A group with many different call paths may have more frames than the Stack Explorer can show at once. When that happens, a banner says so and the Stack Explorer shows the call paths with the most crashes. Choose a shorter date range to see every call path.
+
+Some crash reports arrive without a call stack, so they can't appear in the tree or the treemap. When a group has crashes like these in the selected date range, a note under the tree's toolbar says how many there are. The crash count at the top of the page counts only crashes with a call stack, and **View all crashes** opens every crash in the group.
