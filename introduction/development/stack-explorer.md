@@ -22,7 +22,9 @@ On a wide screen, the treemap, the bar under it and the tree's toolbar stay at t
 
 The tree below the treemap starts at the function at the top of the stack and lists its callers below it, one frame per row. A row shows the function, its file and line, how many crashes passed through that frame, and that frame's share of the group's crashes, drawn as a bar. Hover over the file name to see the full path.
 
-A frame with only one caller is listed at the same indent as that caller, joined to it by a thin line, so a stretch of the stack with no branches reads like an ordinary call stack. The tree indents only where a stack branches into two or more callers. Those branch points have an arrow that opens or closes the callers below them, and a line from each branch point leads to the first frame of each of its call paths.
+A frame with only one caller is listed at the same indent as that caller, joined to it by a thin line that ends in a short tail at the last frame, so a stretch of the stack with no branches reads like an ordinary call stack. The tree indents only where a stack branches into two or more callers. Those branch points have an arrow that opens or closes the callers below them.
+
+Below a path's last branch point, the tree shows only the first frame and folds the rest of the stack into a row such as **4 more frames**. Click that row to see those frames, and **Show fewer** to fold them again.
 
 The toolbar at the top of the tree holds its controls. Use **Depth** to choose how many branch points to open along each path: click **−** or **+**, or type a number. The number after **of** is the most branch points on any path in the group. **All** opens every branch point. Click **Expand busiest path** to open the path with the most crashes all the way to the bottom of the stack and select its last frame.
 
