@@ -20,11 +20,11 @@ On a wide screen, the treemap and the bar under it stay at the top of the page w
 
 ## Tree
 
-The tree below the treemap starts at the function at the top of the stack. Each level below it is a caller, one frame further down the stack. A row shows the function, its file and line, how many crashes passed through that frame, and that frame's share of the group's crashes, drawn as a bar. Hover over the file name to see the full path.
+The tree below the treemap starts at the function at the top of the stack and lists its callers below it, one frame per row. A row shows the function, its file and line, how many crashes passed through that frame, and that frame's share of the group's crashes, drawn as a bar. Hover over the file name to see the full path.
 
-Where a stack runs through several frames without splitting, the tree shows the first frame, a row such as **3 more frames**, and the frame where the run ends. Expand that row to see the frames inside it.
+A frame with only one caller is listed at the same indent as that caller, joined to it by a thin line, so a stretch of the stack with no branches reads like an ordinary call stack. The tree indents only where a stack branches into two or more callers. Those branch points have an arrow that opens or closes the callers below them.
 
-The toolbar at the top of the tree holds its controls. Use **Depth** to choose how many levels of the tree to open: click **−** or **+**, or type a number. **All** opens every level, including the frames inside each run. Click **Expand busiest path** to open the path with the most crashes all the way to the bottom of the stack and select its last frame.
+The toolbar at the top of the tree holds its controls. Use **Depth** to choose how many branch points to open along each path: click **−** or **+**, or type a number. The number after **of** is the most branch points on any path in the group. **All** opens every branch point. Click **Expand busiest path** to open the path with the most crashes all the way to the bottom of the stack and select its last frame.
 
 ## Finding a function
 
