@@ -8,6 +8,8 @@ description: >-
 
 Connect an AI assistant to BugSplat, and it answers questions about your crashes from your BugSplat databases. The assistant reads crash reports, crash groups, versions, and symbol files, files a crash group as a defect in your issue tracker, and marks a crash group fixed. You sign in with your BugSplat account, and the assistant has the access you have in the BugSplat web app.
 
+The BugSplat web app shows the same setup steps: click **AI Tools** in the sidebar.
+
 Each page has the setup steps for one client:
 
 {% content-ref url="../../introduction/development/web-services/mcp-server/claude.md" %}
