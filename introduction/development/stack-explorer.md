@@ -8,7 +8,7 @@ Open a crash group from the [Summary](https://app.bugsplat.com/v2/summary) page,
 
 The summary at the top shows the group's ID, the function at the top of the stack, how many crashes the group has, and how many distinct stacks those crashes have. Click **View all crashes** to open the [Crashes](https://app.bugsplat.com/v2/crashes) page filtered to the group.
 
-<figure><img src="../../.gitbook/assets/stack-explorer.png" alt="Stack Explorer with the treemap and legend at the top, the bar for the selected frame under them, and the call tree with its toolbar below"><figcaption><p>The Stack Explorer</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/stack-explorer.png" alt="Stack Explorer for a crash group at AssetCache.acquire, with the TextureStreamer.uploadMip caller selected in the legend, its boxes outlined in the treemap, the bar showing 48 crashes and View crashes, and the call tree below"><figcaption><p>The Stack Explorer</p></figcaption></figure>
 
 ## Treemap
 
@@ -32,6 +32,8 @@ The toolbar at the top of the tree holds its controls. Use **Depth** to choose h
 
 Type in **Search functions**, in the tree's toolbar, to highlight every frame whose function matches. The number of matching frames appears next to the box. The tree opens to show each match, and the treemap fades the boxes for stacks that don't pass through one.
 
+<figure><img src="../../.gitbook/assets/stack-explorer-search.png" alt="A search for onSnapshot highlights VehicleReplicator.onSnapshot and PickupReplicator.onSnapshot in the tree, and the treemap fades every box except the three stacks that pass through them"><figcaption><p>Searching for onSnapshot</p></figcaption></figure>
+
 ## Viewing the crashes for a call path
 
 Click a box in the treemap, a caller in the legend, or a row in the tree to select that frame. The treemap outlines the boxes for the stacks that pass through the selected frame, and the tree opens to its row. The bar under the treemap shows the selected frame's function, file and line, crash count, share of the group, and how many distinct stacks pass through it.
@@ -41,6 +43,18 @@ Click **View crashes** in that bar to open the Crashes page filtered to the cras
 {% hint style="info" %}
 The Crashes page also applies any application and version selections you've made there, so its count can be lower than the count in the Stack Explorer.
 {% endhint %}
+
+## Finding what to fix first
+
+When the function at the top of the stack is one that many parts of your code call, such as an allocator, a cache or an assert helper, a single crash group can hold several different bugs that all fail in that function. The Stack Explorer splits the group by call path, so you can see which path to fix first.
+
+<figure><img src="../../.gitbook/assets/stack-explorer.gif" alt="Animation: stepping Depth down and up, selecting the ReplicatedComponent.bindAsset caller to outline its eight small boxes, clicking the large StreamingJob.run box, unfolding its 19 more frames, and clicking View crashes to open the Crashes page filtered to those 38 crashes"><figcaption><p>From the biggest box to its crash reports</p></figcaption></figure>
+
+In this example, every crash in the group stops in `AssetCache.acquire`. The legend shows that `TextureStreamer.uploadMip` made the call in 48 of the group's 86 crashes, and the biggest box, `StreamingJob.run`, holds 38 of them. Click that box and then **View crashes** to open those 38 crash reports, the single call path behind the most crashes.
+
+The second caller, `ReplicatedComponent.bindAsset`, has 31 crashes spread over eight small boxes, one for each way the networking code reaches the cache. In the tree, the handlers sit side by side under `ReplicatedComponent.applyField`, each with its own folded frames. When one caller breaks into many small boxes like this, the cause is likely in how that whole subsystem uses the shared function, and fixing one handler leaves the others crashing.
+
+<figure><img src="../../.gitbook/assets/stack-explorer-tree.png" alt="The tree under ReplicatedComponent.applyField: seven replication handlers with 2 to 8 crashes each, each followed by a folded 17 more frames row, and VehicleReplicator.onSnapshot continuing to a branch point at EntityReplicator.dispatch"><figcaption><p>Many small paths into the same function</p></figcaption></figure>
 
 ## Large crash groups
 
