@@ -31,3 +31,5 @@ Each page has the setup steps for one client:
 {% endcontent-ref %}
 
 Every client connects to the same server. [MCP Server](../../introduction/development/web-services/mcp-server/README.md) describes the server and how it signs you in, and [MCP Tools](../../introduction/development/web-services/mcp-server/tools.md) lists every tool and its arguments.
+
+BugSplat is also listed in the [Claude directory](https://claude.ai/plugins/id/plugin_01Q9YQWUzCfq1AUbjDHDnDux), where Claude users can add it without entering the server address.

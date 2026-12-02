@@ -15,6 +15,8 @@ https://api.bugsplat.com/mcp
 
 Add the address to Claude, Claude Code, Grok Build, Codex, ChatGPT, or any other MCP client that connects to remote servers and signs in with OAuth.
 
+In Claude, you can skip the address and add BugSplat from its [listing in the Claude directory](https://claude.ai/plugins/id/plugin_01Q9YQWUzCfq1AUbjDHDnDux).
+
 The first time your assistant connects, your browser opens BugSplat's sign-in page. After you sign in, the server works with your own BugSplat permissions: the assistant can read every database your login can open. You don't create a Client ID and Client Secret for each database the way you do for the [REST API](../oauth2.md), where each pair belongs to one database.
 
 The server's tools list and read crash reports, crash groups, versions, and symbol files. One tool asks BugSplat to process a crash report again after you upload its symbols, three file a crash group as a defect in your connected issue tracker or manage that link, and one marks a crash group fixed or sets its other statuses. [MCP Tools](tools.md) lists each tool's arguments, the filter syntax, the JSON output format, and example questions.
