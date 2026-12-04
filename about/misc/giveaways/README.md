@@ -4,6 +4,10 @@ description: Terms and Conditions
 
 # Giveaways
 
+{% content-ref url="december-4-15-2026.md" %}
+[december-4-15-2026.md](december-4-15-2026.md)
+{% endcontent-ref %}
+
 {% content-ref url="jan-15-feb-13-2025.md" %}
 [jan-15-feb-13-2025.md](jan-15-feb-13-2025.md)
 {% endcontent-ref %}
