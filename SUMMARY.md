@@ -145,6 +145,7 @@
     * [Privacy Policy](introduction/production/security-privacy-and-compliance/privacy-policy.md)
   * [Support Responses](introduction/production/setting-up-custom-support-responses.md)
   * [BugSplat Status](http://stats.bugsplat.com)
+* [Kingdom of Crawlers](introduction/development/kingdom-of-crawlers.md)
 
 ## 🔌 API Reference
 
@@ -200,7 +201,6 @@
   * [Add Custom Branding to Support Response](education/faq/add-custom-branding-to-support-response.md)
   * [Finding Missing Reports](education/faq/finding-missing-reports.md)
   * [Using Dark Mode](education/faq/using-dark-mode.md)
-  * [Kingdom of Crawlers](education/faq/kingdom-of-crawlers.md)
   * [How do I get symbols for Proton / Wine frames?](education/faq/proton-symbol-server.md)
   * [What If My App or Game Grows Quickly?](education/faq/what-if-my-app-or-game-grows-quickly.md)
   * [Does BugSplat have an effect on application performance?](education/faq/does-bugsplat-have-an-effect-on-application-performance.md)
