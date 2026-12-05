@@ -145,6 +145,7 @@
     * [Privacy Policy](introduction/production/security-privacy-and-compliance/privacy-policy.md)
   * [Support Responses](introduction/production/setting-up-custom-support-responses.md)
   * [BugSplat Status](http://stats.bugsplat.com)
+* [Kingdom of Crawlers](introduction/development/kingdom-of-crawlers.md)
 
 ## 🔌 API Reference
 
