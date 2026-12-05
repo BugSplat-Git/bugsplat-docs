@@ -1,13 +1,14 @@
 ---
 description: >-
   Kingdom of Crawlers is the bug card collecting game built into the BugSplat
-  app. Draw a card, grow your collection, and win BugSplat gear for completing
-  it.
+  app. Draw a card, grow your collection, and win prizes along the way.
 ---
 
 # Kingdom of Crawlers
 
-Kingdom of Crawlers is a card collecting game tucked into the BugSplat app. Every card features a real bug, with a vintage illustration, its scientific name, and a few research notes. You can draw a new card every 10 hours, and if you collect them all, we'll send you a gift.
+BugSplat spends its days helping you get rid of bugs. Kingdom of Crawlers is where you keep them.
+
+It's a card collecting game tucked into the BugSplat app. Every card is a real bug, documented with a vintage illustration, its scientific name, and a few research notes. You can draw a new card every 10 hours. There are prizes as your collection grows, and a bigger one for collecting them all.
 
 It's free for every BugSplat user, and it has no effect on your crash data or your plan.
 
@@ -20,7 +21,7 @@ It's free for every BugSplat user, and it has no effect on your crash data or yo
 
 <figure><img src="../../.gitbook/assets/kingdom-of-crawlers-footer-link.png" alt="The BugSplat footer with the Claim your Kingdom of Crawlers Card link on the left"><figcaption><p>The claim link in the footer</p></figcaption></figure>
 
-<figure><img src="../../.gitbook/assets/kingdom-of-crawlers-card-drawn.png" alt="A Common Hornet card with its illustration, max weight, habitat, research notes, and an Add to Collection button"><figcaption><p>A freshly drawn card</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/kingdom-of-crawlers-card-drawn.png" alt="A Common Hornet card with its illustration, max weight, habitat, research notes, and an Add to Collection button"><figcaption><p>A freshly drawn specimen</p></figcaption></figure>
 
 ## When you can draw again
 
@@ -39,30 +40,34 @@ Go to **Settings** and choose **Kingdom of Crawlers Collection**. Your collectio
 On this page:
 
 * Cards are grouped by rarity, and each group shows how many you've found and a progress bar.
-* Cards you haven't found yet appear as **???**.
+* Bugs you haven't sighted yet appear as **???**.
 * Draw the same bug twice and its counter goes up (**x2**, **x3**, and so on).
-* Click any card you own to see it full size.
+* Click any specimen you own to see it full size.
 
 ## Rarity
 
-Every card belongs to a rarity tier, and the rarer the tier, the less often its cards turn up.
+Every card belongs to a rarity tier. The rarer the tier, the less often its bugs are sighted.
 
-| Tier       | What to expect                                                                     |
-| ---------- | ---------------------------------------------------------------------------------- |
-| Common     | The cards you'll draw most often.                                                  |
-| Uncommon   | Turn up less often than Commons.                                                   |
-| Rare       | Hard to find, with gold frames and a holographic finish.                           |
-| Ultra Rare | The hardest to find. This tier stays hidden in your collection until you find one. |
+| Tier       | Field notes                                                                |
+| ---------- | -------------------------------------------------------------------------- |
+| Common     | Abundant. You'll draw these most often.                                    |
+| Uncommon   | Sighted less often than Commons.                                           |
+| Rare       | Seldom observed. Gold frames and a holographic finish.                     |
+| Ultra Rare | Unconfirmed. This tier stays hidden in your collection until you find one. |
 
 <figure><img src="../../.gitbook/assets/kingdom-of-crawlers-rarity-tiers.png" alt="The Uncommon section of a collection with 7 of 17 cards found, followed by the start of the Rare section"><figcaption><p>Each tier tracks its own progress</p></figcaption></figure>
 
 Rare and Ultra Rare cards shimmer. Open one from your collection and move your mouse across it to see the foil catch the light.
 
-<figure><img src="../../.gitbook/assets/kingdom-of-crawlers-rare-card.png" alt="A Rare Luna Moth card with a gold frame and holographic artwork"><figcaption><p>A Rare card</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/kingdom-of-crawlers-rare-card.png" alt="A Rare Luna Moth card with a gold frame and holographic artwork"><figcaption><p>A Rare specimen</p></figcaption></figure>
 
-## Complete your collection, get a gift
+## Prizes
 
-Caught them all? Send a screenshot of your completed collection to [support@bugsplat.com](mailto:support@bugsplat.com) and we'll send you a BugSplat sweatshirt or another gift.
+The more of the kingdom you document, the more there is to win. There are prizes for growing your collection along the way, and a BugSplat sweatshirt or another gift for completing it.
+
+To claim one, send a screenshot of your collection to [support@bugsplat.com](mailto:support@bugsplat.com).
+
+Caught them all? Send that screenshot too. We'd like to see it.
 
 ## Need help?
 
