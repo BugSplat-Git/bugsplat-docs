@@ -5,15 +5,15 @@ Current account holders can now update their tax and VAT information through the
 To do this:
 
 1. Navigate to the Billing page in Settings at [https://app.bugsplat.com/v2/company/billing](https://app.bugsplat.com/v2/company/billing)
-2. Click on the 'Update Card' button
+2. Click on the 'Billing & Invoices' button
 
 This will bring you to the plan management portal where you can update various account details, including tax and VAT information.
 
 In this portal, you can:
 
 * Update your credit card information
-* Change your billing address
-* Modify the email that receives billing information
+* Change your billing address (click 'Wallet' in the left-hand menu, then 'Edit profile')
+* Modify the email that receives billing information (also under 'Wallet', then 'Edit profile')
 * Add or update VAT (Value Added Tax) information
 * Update other tax-related details
 
