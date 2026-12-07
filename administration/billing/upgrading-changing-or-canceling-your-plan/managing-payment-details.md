@@ -14,9 +14,9 @@ Current account holders interested in updating information associated with their
 
 This will bring you to the plan management portal where users can manage their account details.
 
-<figure><img src="../../../.gitbook/assets/billing-portal-overview-wallet-menu.png" alt="The billing portal for a sample company, with Overview, Wallet and History in the left-hand menu"><figcaption><p>The billing portal. Wallet is in the left-hand menu.</p></figcaption></figure>
+<figure><img src="../../../.gitbook/assets/wallet-select-for-update-email.jpg" alt=""><figcaption></figcaption></figure>
 
-Here, account holders can update their credit card. This portal is also where account holders can update their company details and add VAT information.
+Here, account holders can update their credit card by clicking into the 'Wallet' page that you can reach on the left hand menu. This portal is also where account holders can update their company details and add VAT information.
 
 ### Update Company Details and the Email That Receives Invoices
 

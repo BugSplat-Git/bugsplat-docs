@@ -2,10 +2,10 @@
 description: >-
   What a coding agent needs to add BugSplat to an app: the values to ask the
   developer for, SDK downloads that don't need a login, symbol upload, how to
-  confirm a test crash arrived, and reading crashes through the MCP server.
+  confirm a test crash arrived, and reading crashes
 ---
 
-# For AI Coding Agents
+# 🤖 For AI Coding Agents
 
 You can hand a BugSplat integration to a coding agent such as Claude Code, Grok Build or GitHub Copilot. This page lists what the agent needs from you, where it can download each SDK without signing in, and how it can confirm that a test crash reached your database.
 
@@ -17,10 +17,10 @@ Every page is available as Markdown: add `.md` to its URL, for example `https://
 
 ## Values to get from the developer
 
-| Value | Where the developer finds it | Environment variable |
-| --- | --- | --- |
-| Database name | The [Database](https://app.bugsplat.com/v2/database) page | `BUGSPLAT_DATABASE` |
-| Application name and version | Their product. The app and the symbol upload must use the same values. | |
+| Value                             | Where the developer finds it                                                                      | Environment variable                                     |
+| --------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Database name                     | The [Database](https://app.bugsplat.com/v2/database) page                                         | `BUGSPLAT_DATABASE`                                      |
+| Application name and version      | Their product. The app and the symbol upload must use the same values.                            |                                                          |
 | OAuth Client ID and Client Secret | The OAuth tab of the [Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page | `SYMBOL_UPLOAD_CLIENT_ID`, `SYMBOL_UPLOAD_CLIENT_SECRET` |
 
 The developer creates the database and the OAuth client in the web app. Ask them to do it; don't sign in with their email address and password to do it for them.
@@ -33,10 +33,10 @@ Keep the Client Secret out of the repository. Read it from the environment, or f
 
 Most SDKs install from a package manager; the platform's page names the package. The Windows SDKs are also zip files you can download without a login:
 
-| SDK | Download |
-| --- | --- |
-| [BugSplat for Windows (C++)](../../sdks/desktop/windows/) | `https://app.bugsplat.com/download/bugsplat-windows.zip`, or in a `.vcxproj`, the [BugSplat](https://www.nuget.org/packages/BugSplat) NuGet package, which gives the project the C API (see [NuGet](../../sdks/desktop/windows/#nuget)) |
-| [BugSplat for .NET](../../sdks/desktop/bugsplat-for-dot-net.md) | The [BugSplat](https://www.nuget.org/packages/BugSplat) NuGet package, or `https://app.bugsplat.com/download/bugsplat-dotnet.zip` |
+| SDK                                                             | Download                                                                                                                                                                                                                                |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [BugSplat for Windows (C++)](../../sdks/desktop/windows/)       | `https://app.bugsplat.com/download/bugsplat-windows.zip`, or in a `.vcxproj`, the [BugSplat](https://www.nuget.org/packages/BugSplat) NuGet package, which gives the project the C API (see [NuGet](../../sdks/desktop/windows/#nuget)) |
+| [BugSplat for .NET](../../sdks/desktop/bugsplat-for-dot-net.md) | The [BugSplat](https://www.nuget.org/packages/BugSplat) NuGet package, or `https://app.bugsplat.com/download/bugsplat-dotnet.zip`                                                                                                       |
 
 Each zip URL returns the latest release. Releases after 9.2.0 can also be pinned: add `?version=` and the release's version number. A version that isn't available returns a 404.
 

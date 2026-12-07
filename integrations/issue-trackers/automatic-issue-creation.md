@@ -11,7 +11,7 @@ BugSplat provides the capability to auto-create issues in third-party issue trac
 To set up the feature, follow these steps:
 
 1. Navigate to the [Defect Trackers](https://app.bugsplat.com/v2/database/integrations) tab of the Database settings page
-2. Follow the instructions to configure your [Defect Tracker](../#issue-trackers) if you haven't already
+2. Follow the instructions to configure your [Defect Tracker](/broken/pages/-MeXEQGZ8TYZEZ9EwGfC#issue-trackers) if you haven't already
 3. Enable the **New Crashes** or **New Groups** setting. Consider setting the **Group Threshold** value to ensure that new groups have multiple crashes before an issue is pushed to your Defect Tracker.
 4. Save your settings.
 
