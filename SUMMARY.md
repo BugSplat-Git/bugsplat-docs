@@ -14,6 +14,7 @@
     * [Address Sanitizer Reports](introduction/getting-started/posting-a-test-crash/myconsolecrasher-c-plus-plus/address-sanitizer-reports.md)
   * [MyDotNetFrameworkWpfCrasher (.NET Framework)](introduction/getting-started/posting-a-test-crash/mydotnetframeworkwpfcrasher/README.md)
   * [MyDotNetFrameworkHostCrasher (C++ hosting .NET Framework)](introduction/getting-started/posting-a-test-crash/mydotnetframeworkhostcrasher/README.md)
+  * [MyDotNetHostCrasher (C++ hosting .NET)](introduction/getting-started/posting-a-test-crash/mydotnethostcrasher/README.md)
   * [MyDotNetCrasher (.NET)](introduction/getting-started/posting-a-test-crash/mydotnetcrasher/README.md)
   * [MyDotNetWinUI3Crasher (.NET)](introduction/getting-started/posting-a-test-crash/mydotnetwinui3crasher/README.md)
   * [BugSplatTester (macOS)](https://github.com/BugSplat-Git/bugsplat-apple/tree/main/Example_Apps)
