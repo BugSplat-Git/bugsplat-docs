@@ -243,7 +243,14 @@ When managed code calls native code through P/Invoke and the native code crashes
 
 ### Native Applications That Host .NET
 
-If your application is a native C++ program that loads the .NET Framework and calls into managed code, integrate the native SDK, [BugSplat for Windows (C++)](windows/), in the host program instead of the `BugSplat` package, and call `SetCrashType(8)` so BugSplat resolves the managed frames in its minidumps. Crashes in the managed code are captured by the native SDK's handlers, and the call stack shows the managed frames on top of your native ones. The [MyDotNetFrameworkHostCrasher](../../introduction/getting-started/posting-a-test-crash/mydotnetframeworkhostcrasher/) sample demonstrates the setup.
+How you integrate BugSplat depends on which side owns the process:
+
+* **Your `.exe` is a .NET application**, even one that calls C++ code through P/Invoke: use the `BugSplat` package, as described above. The C++ code needs nothing extra; upload its PDBs along with your managed ones.
+* **Your `.exe` is a native C++ program that loads .NET** (the .NET Framework through its hosting interfaces, or .NET 10 through `hostfxr`) and calls into managed code: integrate the native SDK, [BugSplat for Windows (C++)](windows/), in the host program instead of the `BugSplat` package, and call `SetCrashType(8)` so BugSplat resolves the managed frames in its minidumps. Initialize BugSplat before you load the runtime.
+
+In a native host, unhandled managed exceptions are captured by the native SDK's handlers, and the call stack shows the managed frames on top of your native ones. Register `BugSplatWer.dll` as described in [Windows Error Reporting](#windows-error-reporting) as well: stack overflows always go through WER, and on .NET 10 so does an access violation in managed code, or in native code called from managed code, because the runtime fails fast on it.
+
+The [MyDotNetFrameworkHostCrasher](../../introduction/getting-started/posting-a-test-crash/mydotnetframeworkhostcrasher/) (.NET Framework) and [MyDotNetHostCrasher](../../introduction/getting-started/posting-a-test-crash/mydotnethostcrasher/) (.NET 10) samples demonstrate the setup.
 
 ### API Reference 📖
 
@@ -282,5 +289,6 @@ The previous .NET Framework SDK (`BugSplat.CrashReporter`) has been replaced by 
 | --- | --- | --- |
 | [MyDotNetFrameworkWpfCrasher](../../introduction/getting-started/posting-a-test-crash/mydotnetframeworkwpfcrasher/) | .NET Framework 4.7.2 | A WPF app with a button for each kind of report |
 | [MyDotNetFrameworkHostCrasher](../../introduction/getting-started/posting-a-test-crash/mydotnetframeworkhostcrasher/) | .NET Framework 4.7.2, hosted by C++ | A native C++ program that crashes in the C# code it calls |
+| [MyDotNetHostCrasher](../../introduction/getting-started/posting-a-test-crash/mydotnethostcrasher/) | .NET 10, hosted by C++ | A native C++ program that loads .NET 10 and crashes in the C# code it calls |
 | [MyDotNetWinUI3Crasher](../../introduction/getting-started/posting-a-test-crash/mydotnetwinui3crasher/) | .NET 10 | A WinUI 3 app with a button for each kind of report |
 | [MyDotNetCrasher](../../introduction/getting-started/posting-a-test-crash/mydotnetcrasher/) | .NET 10 | A console app with a mode for every crash, including mixed C#/C++ crashes |
