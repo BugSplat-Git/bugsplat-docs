@@ -63,11 +63,13 @@ Rare and Ultra Rare cards shimmer. Open one from your collection and move your m
 
 ## Prizes
 
-The more of the kingdom you document, the more there is to win. There are prizes for growing your collection along the way, and a BugSplat sweatshirt or another gift for completing it.
+Kingdom of Crawlers is new, and the first collectors get the best stuff.
 
-To claim one, send a screenshot of your collection to [support@bugsplat.com](mailto:support@bugsplat.com).
+There are prizes for growing your collection along the way, and a BugSplat sweatshirt for documenting the whole kingdom. We're keeping the milestones quiet for now. Finding them is part of the game.
 
-Caught them all? Send that screenshot too. We'd like to see it.
+To claim one, send a screenshot of your collection to [support@bugsplat.com](mailto:support@bugsplat.com), or post it on [r/bugsplat](https://www.reddit.com/r/bugsplat/).
+
+Pulled an Ultra Rare? Send that too. We'd like to see it.
 
 ## Need help?
 
