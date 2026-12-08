@@ -6,6 +6,8 @@ Deciding which crashes your team should focus on can seem daunting. For many app
 
 BugSplat's [Summary](https://app.bugsplat.com/v2/summary) page is a table of crash groups. Usually, crash reports are grouped by the top stack frame when the application crashes. However, sometimes the top of a stack contains common code that causes unrelated crashes to be grouped together. When this happens, auto-group rules can automatically select a lower stack frame that more accurately groups related crashes.
 
+To check whether a crash group holds more than one bug, open the [Stack Explorer](stack-explorer.md). It shows every call path that led to the group, sized by how many crashes took each one.
+
 ### Auto-Group Rules
 
 BugSplat has a set of customizable rules that skip over functions that are typically not interesting to application developers. Our default rules are designed to get you started quickly and can be modified as required for each crash report database.
