@@ -6,33 +6,93 @@ User feedback reports allow your application to collect non-crash feedback and b
 
 When a user feedback report is posted to BugSplat:
 
-* The **title** becomes the stack key (crash group), making it easy to group and track related feedback
+* The **group** names the crash group the report is filed under, so reports with the same group are tracked together
 * The **description** becomes the exception message, providing additional context
 * Reports appear alongside crash reports in the BugSplat dashboard with the platform label "User Feedback"
 
+A group is a category to file many reports under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. A group can also be narrower, such as `UX (Menus)`, `UX (Gameplay)`, or `UX (Characters)`. What the user wrote goes in the `description`.
+
+The field used to be named `title`, and reports that send `title` are still accepted.
+
+## Posting Feedback
+
+<mark style="color:green;">`POST`</mark> `https://{{database}}.bugsplat.com/post/feedback/`
+
+Posts a user feedback report in a single request.
+
+#### Path Parameters
+
+| Name                                             | Type   | Description                                                          |
+| ------------------------------------------------ | ------ | -------------------------------------------------------------------- |
+| \{{database\}}<mark style="color:red;">\*</mark> | string | Replace the subdomain value with the value of your BugSplat database |
+
+#### Request Body (multipart/form-data)
+
+| Name                                         | Type   | Description                                                   |
+| -------------------------------------------- | ------ | ------------------------------------------------------------- |
+| database<mark style="color:red;">\*</mark>   | string | Your BugSplat database                                        |
+| appName<mark style="color:red;">\*</mark>    | string | Name of the application                                       |
+| appVersion<mark style="color:red;">\*</mark> | string | Version of the application                                    |
+| group<mark style="color:red;">\*</mark>      | string | Group to file the report under                                |
+| description                                  | string | Details of the feedback                                       |
+| user                                         | string | Username or identifier of the user who sent the feedback      |
+| email                                        | string | Email address of the user who sent the feedback               |
+| appKey                                       | string | Application key for additional identification                 |
+| attributes                                   | string | JSON string of custom attributes to associate with the report |
+
+Files included in the request are added to the report as attachments.
+
+```bash
+curl 'https://fred.bugsplat.com/post/feedback/' \
+  --form 'database=fred' \
+  --form 'appName=myConsoleCrasher' \
+  --form 'appVersion=1.0.0' \
+  --form 'group=Friction' \
+  --form 'description=I could not find the export button.'
+```
+
+{% tabs %}
+{% tab title="200: OK" %}
+```json
+{
+    "status": "success",
+    "current_server_time": 1797043533,
+    "message": "Feedback received",
+    "crash_id": 31
+}
+```
+{% endtab %}
+
+{% tab title="400: Bad Request" %}
+```
+Missing group POST param
+```
+{% endtab %}
+{% endtabs %}
+
 ## File Formats
 
-User feedback reports can be uploaded as either `feedback.xml` or `feedback.json`.
+User feedback reports can also be uploaded as a `feedback.xml` or `feedback.json` file through the presigned URL upload below.
 
 ### XML
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <feedback version="1">
-  <title>Login button does not respond</title>
+  <group>Bug</group>
   <description>Tapping login on iPhone does nothing.</description>
 </feedback>
 ```
 
 {% hint style="info" %}
-Special XML characters in title and description (`&`, `<`, `>`, `"`, `'`) must be escaped using standard XML entities.
+Special XML characters in group and description (`&`, `<`, `>`, `"`, `'`) must be escaped using standard XML entities.
 {% endhint %}
 
 ### JSON
 
 ```json
 {
-  "title": "Login button does not respond",
+  "group": "Bug",
   "description": "Tapping login on iPhone does nothing."
 }
 ```
@@ -41,14 +101,14 @@ Special XML characters in title and description (`&`, `<`, `>`, `"`, `'`) must b
 
 | Field         | Required | Description                                         |
 | ------------- | -------- | --------------------------------------------------- |
-| `title`       | No\*     | Short summary of the feedback (becomes stack key); if omitted, a truncated `description` is used instead |
+| `group`       | No\*     | Group to file the report under; if omitted, a truncated `description` is used instead |
 | `description` | No\*     | Detailed description of the issue (can be empty)    |
 
-\* At least one of `title` or `description` must be provided.
+\* At least one of `group` or `description` must be provided.
 
 ## Uploading via Presigned URL
 
-User feedback reports are uploaded using the same presigned URL flow as crash reports. See [Crash Post Endpoints](crash.md) for full details on Steps 1-3.
+A `feedback.xml` or `feedback.json` file is uploaded using the same presigned URL flow as crash reports. See [Crash Post Endpoints](crash.md) for full details on Steps 1-3.
 
 Use `crashType=User.Feedback` (or `crashTypeId=36`) when committing the upload in Step 3.
 
