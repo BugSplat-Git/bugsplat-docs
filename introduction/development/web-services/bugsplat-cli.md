@@ -354,6 +354,14 @@ With `--json`, both commands print one object. The `bugsplat feedback create` co
 * `request.fields` holds the form fields as sent. The group is sent in the field named `title`. `attributes` is the JSON object of the `--attribute` values, as a string.
 * `request.files` lists each file sent, with its size in bytes. The CLI sends each file's name and never its path. `request.zipped` is `true` for a crash file, whose files are sent as one zip archive.
 
+### Rate limits
+
+BugSplat limits how fast a database takes reports for one application version, and how fast it takes them from one IP address. A report posted with the CLI counts toward those limits like a report from an SDK. See [How Does Crash Rate Limiting Work?](../../../education/faq/how-does-crash-rate-limiting-work.md).
+
+When BugSplat turns a report down, the command prints an error, exits with code 1, and does not send the report again. For a crash file, the error holds the reason BugSplat gave. For User Feedback and for a stack trace, BugSplat gives no reason, so the error lists the possible causes.
+
+If a script or an agent posts many reports, space them out, and wait a minute before posting again after one is turned down.
+
 ## Symbol files
 
 ### Inspect local files
