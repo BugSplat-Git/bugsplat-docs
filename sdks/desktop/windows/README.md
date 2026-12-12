@@ -203,7 +203,9 @@ None of these problems shows an error in your application. Check them in this or
 
 ## User Feedback
 
-In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, grouped by title.
+In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, and reports with the same group are listed together as one crash group.
+
+The first argument to `PostFeedback` is the group: the category the report is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. A group can also be narrower, such as `UX (Menus)`. Put the specifics of one report in the description.
 
 Set user details and an application key, then call `PostFeedback` on your `BugSplat` instance:
 
@@ -212,7 +214,7 @@ g_BugSplat.SetUser(L"Jane");
 g_BugSplat.SetEmail(L"jane@example.com");
 g_BugSplat.SetKey(L"en-US");
 
-bool success = g_BugSplat.PostFeedback(L"Login button broken", L"Nothing happens when I tap it");
+bool success = g_BugSplat.PostFeedback(L"Bug", L"Nothing happens when I tap the login button");
 ```
 
 To include file attachments such as screenshots or log files:
@@ -222,7 +224,7 @@ std::vector<const wchar_t*> attachments = {
     L"C:\\path\\to\\screenshot.png",
     L"C:\\path\\to\\log.txt"
 };
-bool success = g_BugSplat.PostFeedback(L"Login button broken", L"Nothing happens when I tap it", attachments);
+bool success = g_BugSplat.PostFeedback(L"Bug", L"Nothing happens when I tap the login button", attachments);
 ```
 
 You can also add attachments individually with `AddAttachment()` before calling `PostFeedback()`. All attachments passed to `PostFeedback` are cleared after each feedback upload whereas attachments added via `AddAttachment()` are added the current report and future reports during the current session.

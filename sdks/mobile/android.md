@@ -211,7 +211,9 @@ BugSplat.hang();
 
 #### User Feedback
 
-Submit non-crashing feedback (bug reports, feature requests) using `BugSplat.postFeedback`. Feedback reports appear in BugSplat with the **"User Feedback"** type.
+Submit non-crashing feedback (bug reports, feature requests) using `BugSplat.postFeedback`. Feedback reports appear in BugSplat with the **"User Feedback"** type, and reports with the same group are listed together as one crash group.
+
+The `group` argument is the category the report is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. A group can also be narrower, such as `UX (Menus)`. Put the specifics of one report in the description.
 
 ```java
 // Async (returns immediately, runs on background thread)
@@ -219,11 +221,11 @@ BugSplat.postFeedback(
     BuildConfig.BUGSPLAT_DATABASE,
     BuildConfig.BUGSPLAT_APP_NAME,
     BuildConfig.BUGSPLAT_APP_VERSION,
-    "Login button broken",      // title (required)
-    "Nothing happens on tap",   // description
-    "Jane",                     // user
-    "jane@example.com",         // email
-    null                        // appKey
+    "Bug",                                  // group (required)
+    "The login button does nothing on tap", // description
+    "Jane",                                 // user
+    "jane@example.com",                     // email
+    null                                    // appKey
 );
 
 // Blocking variant (returns true on success)
@@ -231,7 +233,7 @@ boolean ok = BugSplat.postFeedbackBlocking(
     BuildConfig.BUGSPLAT_DATABASE,
     BuildConfig.BUGSPLAT_APP_NAME,
     BuildConfig.BUGSPLAT_APP_VERSION,
-    "Login button broken", "Nothing happens on tap",
+    "Bug", "The login button does nothing on tap",
     "Jane", "jane@example.com", null
 );
 ```
@@ -246,7 +248,7 @@ BugSplat.postFeedback(
     BuildConfig.BUGSPLAT_DATABASE,
     BuildConfig.BUGSPLAT_APP_NAME,
     BuildConfig.BUGSPLAT_APP_VERSION,
-    "Login button broken", "Nothing happens on tap",
+    "Bug", "The login button does nothing on tap",
     "Jane", "jane@example.com", null,
     attachments
 );
@@ -263,7 +265,7 @@ BugSplat.postFeedback(
     BuildConfig.BUGSPLAT_DATABASE,
     BuildConfig.BUGSPLAT_APP_NAME,
     BuildConfig.BUGSPLAT_APP_VERSION,
-    "Login button broken", "Nothing happens on tap",
+    "Bug", "The login button does nothing on tap",
     "Jane", "jane@example.com", null,
     null,        // attachments
     attributes
