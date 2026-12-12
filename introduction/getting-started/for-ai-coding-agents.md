@@ -94,10 +94,11 @@ An agent that can't connect to an MCP server can run the [BugSplat CLI](../devel
 
 ## Posting reports from a shell
 
-An agent can send its own reports to a database with the [BugSplat CLI](../development/web-services/bugsplat-cli.md#post-reports), without an SDK and without signing in. `bugsplat feedback create` posts a User Feedback report, for example an error or a point of friction the agent ran into, and reads the database from `BUGSPLAT_DATABASE`:
+An agent can send its own reports to a database with the [BugSplat CLI](../development/web-services/bugsplat-cli.md#post-reports), without an SDK and without signing in. `bugsplat feedback create` posts a User Feedback report, for example an error or a point of friction the agent ran into. `--group` names the category to file it under, such as `Bug`, `Friction`, `Configuration`, or `Idea`, and the command reads the database from `BUGSPLAT_DATABASE`:
 
 ```bash
-bugsplat feedback create -a my-agent -v 1.4.0 --title "Cache key changes on every run"
+bugsplat feedback create -a my-agent -v 1.4.0 --group Friction \
+    --description "The cache key includes the build timestamp, so no run reuses the cache."
 ```
 
 `bugsplat reports upload` posts a crash file, such as a minidump, an Apple crash report, or an Unreal Engine crash, or the stack trace of a JavaScript error with `--stack-trace` and `--type javascript`. A report holds only what the command's options pass, and `--dry-run` prints what would be sent and sends nothing.

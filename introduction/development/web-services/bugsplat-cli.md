@@ -167,12 +167,12 @@ Neither command needs a sign-in, a Client ID, or a Client Secret. Like BugSplat'
 
 ### User Feedback
 
-`bugsplat feedback create` posts a [User Feedback](user-feedback.md) report. `--title` is required, and feedback with the same title goes into one crash group:
+`bugsplat feedback create` posts a [User Feedback](user-feedback.md) report. `--group` is required. It names the category the feedback is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`, and feedback in the same group goes into one crash group. The specifics of a report go in `--description`:
 
 ```bash
 bugsplat feedback create -b fred -a my-agent -v 1.4.0 \
-    --title "Cache key changes on every run" \
-    --description "The key includes the build timestamp, so no run reuses the cache." \
+    --group Friction \
+    --description "The cache key includes the build timestamp, so no run reuses the cache." \
     --user build-bot --attribute runner=linux-arm64 --attach build.log
 ```
 
@@ -275,7 +275,7 @@ node -p "new Error('Config has no user').stack" | bugsplat reports upload \
 | --- | --- | --- |
 | `-a`, `--application` | Both, required | Application name the report is filed under |
 | `-v`, `--version` | Both, required | Application version the report is filed under |
-| `--title <TEXT>` | `feedback create`, required | Title of the feedback. Feedback with the same title is grouped together. |
+| `--group <TEXT>` | `feedback create`, required | Category the feedback is filed under, such as `Bug` or `Friction`. Feedback in the same group goes into one crash group. |
 | `<FILE>` | `reports upload` | The crash file: a minidump, or the file that `--type` names. Leave it out when you pass `--stack-trace`. |
 | `--stack-trace <FILE>` | `reports upload` | A file that holds a stack trace in text, or `-` to read it from standard input. Requires `--type`. |
 | `--type <TYPE>` | `reports upload` | What the report holds: one of the [crash file types](#crash-files), or `javascript` for a stack trace. Optional for a minidump, required for any other crash file and with `--stack-trace`. |
@@ -336,8 +336,8 @@ With `--json`, both commands print one object. The `bugsplat feedback create` co
       "database": "fred",
       "appName": "my-agent",
       "appVersion": "1.4.0",
-      "title": "Cache key changes on every run",
-      "description": "The key includes the build timestamp, so no run reuses the cache.",
+      "title": "Friction",
+      "description": "The cache key includes the build timestamp, so no run reuses the cache.",
       "user": "build-bot",
       "attributes": "{\"runner\":\"linux-arm64\"}"
     },
@@ -351,7 +351,7 @@ With `--json`, both commands print one object. The `bugsplat feedback create` co
 
 * `id` is the new report's id, which `bugsplat reports get <id>` takes, and `url` is the address of the report in the web app. In a dry run, `dryRun` is `true` and `id` and `url` are `null`.
 * `type` is `feedback`, `javascript`, or the crash file type.
-* `request.fields` holds the form fields as sent. `attributes` is the JSON object of the `--attribute` values, as a string.
+* `request.fields` holds the form fields as sent. The group is sent in the field named `title`. `attributes` is the JSON object of the `--attribute` values, as a string.
 * `request.files` lists each file sent, with its size in bytes. The CLI sends each file's name and never its path. `request.zipped` is `true` for a crash file, whose files are sent as one zip archive.
 
 ## Symbol files
