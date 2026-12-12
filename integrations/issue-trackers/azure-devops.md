@@ -2,6 +2,8 @@
 
 Visual Studio Team Services (Azure DevOps) integration with BugSplat allows your team to create defects with a few clicks. Hyperlinks allow quick navigation from defects to crash reports and back. Defects created from BugSplat automatically include symbolic call stack information and other crash-specific data.
 
+<figure><img src="../../.gitbook/assets/azure-devops-work-item-created-by-bugsplat.png" alt="An Azure DevOps work item created by BugSplat, with a link back to the crash group, user comments, the exception and the call stack"><figcaption><p>An Azure DevOps work item created by BugSplat</p></figcaption></figure>
+
 ### Integrating Azure DevOps with BugSplat
 
 1. Login to your BugSplat account.
