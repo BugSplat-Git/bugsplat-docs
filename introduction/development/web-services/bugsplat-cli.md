@@ -167,7 +167,7 @@ Neither command needs a sign-in, a Client ID, or a Client Secret. Like BugSplat'
 
 ### User Feedback
 
-`bugsplat feedback create` posts a [User Feedback](user-feedback.md) report. `--group` is required. It names the category the feedback is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`, and feedback in the same group goes into one crash group. The specifics of a report go in `--description`:
+`bugsplat feedback create` posts a [User Feedback](user-feedback.md) report. `--group` is required. It names the category the feedback is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`, or a narrower one such as `UX (Menus)`, `UX (Gameplay)`, or `UX (Characters)`. Feedback in the same group goes into one crash group, and the specifics of a report go in `--description`:
 
 ```bash
 bugsplat feedback create -b fred -a my-agent -v 1.4.0 \
