@@ -108,11 +108,13 @@ bugsplat.post(error, options); // Async function that posts an arbitrary Error o
 
 ### User Feedback
 
-In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, grouped by title.
+In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, and reports with the same group are listed together as one crash group.
+
+The first argument to `postFeedback` is the group: the category the report is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. A group can also be narrower, such as `UX (Menus)`. Put the specifics of one report in `description`.
 
 ```typescript
-await bugsplat.postFeedback('Login button broken', {
-  description: 'Nothing happens when I tap it',
+await bugsplat.postFeedback('Bug', {
+  description: 'Nothing happens when I tap the login button',
   email: 'jane@example.com',
 });
 ```
@@ -120,7 +122,7 @@ await bugsplat.postFeedback('Login button broken', {
 You can also include file attachments by passing `additionalFilePaths`. The SDK reads the files from disk and uploads them automatically:
 
 ```typescript
-await bugsplat.postFeedback('UI rendering issue', {
+await bugsplat.postFeedback('UX (Menus)', {
   description: 'The sidebar overlaps the main content.',
   additionalFilePaths: ['/path/to/screenshot.png'],
 });

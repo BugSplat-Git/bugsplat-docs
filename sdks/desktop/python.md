@@ -77,12 +77,14 @@ Once you've posted a crash, navigate to the Crashes page and click the link in t
 
 ### User Feedback
 
-In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, grouped by title.
+In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, and reports with the same group are listed together as one crash group.
+
+The first argument to `post_feedback` is the group: the category the report is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. A group can also be narrower, such as `UX (Menus)`. Put the specifics of one report in `description`. The `title=` keyword still works but is deprecated.
 
 ```python
 bugsplat.post_feedback(
-    'Login button broken',
-    description='Nothing happens when I tap it',
+    'Bug',
+    description='Nothing happens when I tap the login button',
     email='jane@example.com',
     user='Jane',
     app_key='en-US'
@@ -93,8 +95,8 @@ To include file attachments such as screenshots or log files:
 
 ```python
 bugsplat.post_feedback(
-    'Login button broken',
-    description='Nothing happens when I tap it',
+    'Bug',
+    description='Nothing happens when I tap the login button',
     email='jane@example.com',
     user='Jane',
     additional_file_paths=[

@@ -232,12 +232,14 @@ This is on by default. Uncheck **Capture Unobserved Task Exceptions** on your op
 
 #### User Feedback
 
-In addition to crash reporting, BugSplat supports collecting non-crashing [user feedback](../../introduction/development/web-services/user-feedback.md) such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, grouped by title.
+In addition to crash reporting, BugSplat supports collecting non-crashing [user feedback](../../introduction/development/web-services/user-feedback.md) such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, and reports with the same group are listed together as one crash group.
 
-<figure><img src="../../.gitbook/assets/unity-sample-feedback.png" alt="The sample's Leave Feedback dialog"><figcaption><p>The sample's <strong>Leave feedback</strong> scenario collects a title and description and posts them with <code>PostFeedback</code>.</p></figcaption></figure>
+The first argument to `PostFeedback` is the group: the category the report is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. A group can also be narrower, such as `UX (Menus)`. Put the specifics of one report in the description.
+
+<figure><img src="../../.gitbook/assets/unity-sample-feedback.png" alt="The sample's Leave Feedback dialog"><figcaption><p>The sample's <strong>Leave feedback</strong> scenario collects a group and description and posts them with <code>PostFeedback</code>.</p></figcaption></figure>
 
 ```csharp
-StartCoroutine(BugSplat.Instance.PostFeedback("Login button broken", "Nothing happens when I tap it"));
+StartCoroutine(BugSplat.Instance.PostFeedback("Bug", "Nothing happens when I tap the login button"));
 ```
 
 You can customize feedback submissions with `ReportPostOptions`:
@@ -251,7 +253,7 @@ var options = new ReportPostOptions()
 };
 options.AdditionalAttachments.Add(new FileInfo("/path/to/screenshot.png"));
 
-StartCoroutine(BugSplat.Instance.PostFeedback("UI rendering issue", "The sidebar overlaps.", options));
+StartCoroutine(BugSplat.Instance.PostFeedback("UX (Menus)", "The sidebar overlaps.", options));
 ```
 
 User feedback is supported on every platform except WebGL, where it logs an error instead.
