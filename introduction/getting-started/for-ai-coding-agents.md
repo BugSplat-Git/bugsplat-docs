@@ -2,7 +2,8 @@
 description: >-
   What a coding agent needs to add BugSplat to an app: the values to ask the
   developer for, SDK downloads that don't need a login, symbol upload, how to
-  confirm a test crash arrived, and reading crashes
+  confirm a test crash arrived, reading crashes, and posting reports from a
+  shell
 ---
 
 # 🤖 For AI Coding Agents
@@ -90,3 +91,14 @@ Once crashes are arriving, the agent can work with them through BugSplat's hoste
 The server's tools list and read crash reports, crash groups, versions and symbol files, file a crash group as a defect in the database's connected issue tracker, and mark a group fixed. To confirm a test crash with it, ask for the latest reports in the database and match the application, version and crash time as in step 3 above. [MCP Server](../development/web-services/mcp-server/) has the setup steps for each client, and [MCP Tools](../development/web-services/mcp-server/tools.md) lists every tool and its arguments.
 
 An agent that can't connect to an MCP server can run the [BugSplat CLI](../development/web-services/bugsplat-cli.md), whose commands call the same tools: `bugsplat reports list` lists the latest reports, and `bugsplat reports get <id>` shows one in full. Where no browser can open, the CLI signs in with the Client ID and Client Secret from the environment variables above.
+
+## Posting reports from a shell
+
+An agent can send its own reports to a database with the [BugSplat CLI](../development/web-services/bugsplat-cli.md#post-reports), without an SDK and without signing in. `bugsplat feedback create` posts a User Feedback report, for example an error or a point of friction the agent ran into. `--group` names the category to file it under, such as `Bug`, `Friction`, `Configuration`, or `Idea`, and the command reads the database from `BUGSPLAT_DATABASE`:
+
+```bash
+bugsplat feedback create -a my-agent -v 1.4.0 --group Friction \
+    --description "The cache key includes the build timestamp, so no run reuses the cache."
+```
+
+`bugsplat reports upload` posts a crash file, such as a minidump, an Apple crash report, or an Unreal Engine crash, or the stack trace of a JavaScript error with `--stack-trace` and `--type javascript`. A report holds only what the command's options pass, and `--dry-run` prints what would be sent and sends nothing.
