@@ -194,6 +194,7 @@ bugsplat reports upload crash.dmp -b fred -a MyApp -v 2.1.0 --attach app.log
 ```
 
 ```
+Type: crashpad, from the operating system recorded in the minidump.
 Uploaded crash report 4822 to fred
 https://app.bugsplat.com/v2/crash?database=fred&id=4822
 ```
@@ -206,22 +207,31 @@ https://app.bugsplat.com/v2/crash?database=fred&id=4822
 | `crashpad` | A minidump from Crashpad or Breakpad, on any operating system |
 | `dotnet` | A minidump from a .NET Framework application |
 
-When you leave `--type` out, the CLI reads the operating system recorded in the minidump and uses `windows` for a minidump made on Windows and `crashpad` for one made anywhere else. Pass `--type crashpad` for a Windows minidump whose symbols were uploaded as Breakpad `.sym` files, and `--type dotnet` for a .NET Framework minidump.
+When you leave `--type` out, the CLI reads the operating system recorded in the minidump and uses `windows` for a minidump made on Windows and `crashpad` for one made anywhere else. Pass `--type crashpad` for a Windows minidump whose symbols were uploaded as Breakpad `.sym` files, and `--type dotnet` for a .NET Framework minidump. When the CLI picks the type, it prints its choice to standard error, as in the first line of the output above. `--quiet` hides that line.
+
+The CLI checks the crash file's header and refuses a file that is not a minidump before it sends anything. A crash file with an extension other than `.dmp` is stored with `.dmp` added: `app.mdmp` is stored as `app.mdmp.dmp`.
 
 ### Errors from a stack trace
 
 With `--stack-trace`, `bugsplat reports upload` posts an error from a stack trace in text, with no crash file. `--stack-trace` takes a file, or `-` to read the stack trace from standard input, and requires `--type`. The only stack trace type is `javascript`: the text of an `Error`'s `stack`, from a browser or Node.js.
 
-This command reports the error when a Node.js build script fails:
+The stack trace is UTF-8 text with the error's name and message on the first line, then one `at ...` line for each frame:
 
 ```bash
-node build.js 2> error.txt || bugsplat reports upload --stack-trace error.txt --type javascript \
+bugsplat reports upload --stack-trace error.txt --type javascript \
     -b fred -a build-script -v 3.0.2 --description "Nightly build failed"
 ```
 
 ```
 Uploaded error report 4823 to fred
 https://app.bugsplat.com/v2/crash?database=fred&id=4823
+```
+
+`--stack-trace -` reads the stack trace from standard input:
+
+```bash
+node -p "new Error('Config has no user').stack" | bugsplat reports upload \
+    --stack-trace - --type javascript -b fred -a build-script -v 3.0.2
 ```
 
 ### Options
@@ -242,6 +252,12 @@ https://app.bugsplat.com/v2/crash?database=fred&id=4823
 | `--attach <FILE>` | Both | File to store with the report, under its file name. Repeat it for several files. |
 | `--dry-run` | Both | Print what would be sent, including each file and its size, and send nothing |
 
+Each `--attach` file is stored under its file name, so two files of one report can't share a name. The CLI refuses an empty file, and a file whose name BugSplat reserves for the report itself:
+
+* another `.dmp`, `.netdmp`, or `.net64dmp` file beside a crash file
+* `javascriptCallStack.txt` or `exceptions.json` beside a stack trace
+* `feedback*.json` or `feedback*.xml` beside feedback
+
 ### Dry run and JSON output
 
 Run either command with `--dry-run` first to check what it would send:
@@ -251,6 +267,7 @@ bugsplat reports upload crash.dmp -b fred -a MyApp -v 2.1.0 --attach app.log --d
 ```
 
 ```
+Type: crashpad, from the operating system recorded in the minidump.
 Dry run: nothing was sent.
 POST https://fred.bugsplat.com/api/commitS3CrashUpload
   database: fred
@@ -262,6 +279,8 @@ Files (sent first, as one zip archive, to a storage URL BugSplat provides):
   crash.dmp (482133 bytes)
   app.log (20480 bytes)
 ```
+
+A file stored under another name is listed with both names, for example `app.mdmp.dmp (482133 bytes, from app.mdmp)`.
 
 With `--json`, both commands print one object. The `bugsplat feedback create` command above prints:
 
