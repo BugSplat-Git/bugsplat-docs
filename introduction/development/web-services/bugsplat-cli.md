@@ -88,11 +88,11 @@ bugsplat groups list -b fred
 | `bugsplat login`, `logout`, `whoami` | Sign in through your browser, sign out, and show who is signed in |
 | `bugsplat databases list` | List the databases you can open |
 | `bugsplat reports list`, `reports get <id>`, `reports reprocess <id>` | List crash reports, show one, or ask BugSplat to process one again |
-| `bugsplat reports upload` | Post a crash file, or an error from a stack trace in text, as a new report |
-| `bugsplat feedback create` | Post a User Feedback report |
 | `bugsplat groups list`, `groups get <id>`, `groups set-status <id> <status>` | List crash groups, show one, or change its status |
 | `bugsplat versions list` | List application versions |
 | `bugsplat defects create`, `link`, `unlink` | File a crash group as a defect in your issue tracker, link it to a defect that already exists, or remove the link |
+| `bugsplat reports upload <file>` | Post a crash file to a database, or with `--stack-trace` an error from a stack trace in text |
+| `bugsplat feedback create` | Post a User Feedback report to a database |
 | `bugsplat tool list`, `tool call <name>` | List the tools of BugSplat's MCP server, or call one by name |
 | `bugsplat symbols list` | List the symbol files uploaded to a database |
 | `bugsplat symbols info <file>...` | Print each file's debug id, module name, and type |
