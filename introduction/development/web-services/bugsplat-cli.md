@@ -187,7 +187,7 @@ A User Feedback report works with the integrations a database already has. The *
 
 ### Crash files
 
-`bugsplat reports upload` posts a crash file, which is a minidump. Use the application name and version you uploaded the symbol files with:
+`bugsplat reports upload` posts a crash file together with the other files of the same crash. Use the application name and version you uploaded the symbol files with:
 
 ```bash
 bugsplat reports upload crash.dmp -b fred -a MyApp -v 2.1.0 --attach app.log
@@ -199,17 +199,52 @@ Uploaded crash report 4822 to fred
 https://app.bugsplat.com/v2/crash?database=fred&id=4822
 ```
 
-`--type` says what the crash file holds:
+`--type` says what the crash file is:
 
-| `--type` | The crash file |
-| --- | --- |
-| `windows` | A minidump from a Windows application |
-| `crashpad` | A minidump from Crashpad or Breakpad, on any operating system |
-| `dotnet` | A minidump from a .NET Framework application |
+| `--type` | The crash file | Stored as | Worth attaching |
+| --- | --- | --- | --- |
+| `windows` | A minidump from a Windows application | Its own name, with `.dmp` added if it has another extension | |
+| `crashpad` | A minidump from Crashpad or Breakpad, on any operating system | The same | |
+| `dotnet` | A minidump from a .NET Framework application | Its own name if it ends in `.dmp`, `.netdmp`, or `.net64dmp`, otherwise with `.dmp` added | |
+| `electron` | A minidump from an Electron application | As for `windows` | |
+| `unity` | A minidump from a Unity player on Windows | As for `windows` | `Player.log` |
+| `unreal` | The minidump from the crash folder of an Unreal Engine game on Windows: `UEMinidump.dmp`, or `UE4Minidump.dmp` from Unreal Engine 4 | As for `windows` | The folder's `CrashContext.runtime-xml`, its log, and its other files |
+| `unreal-linux` | `CrashContext.runtime-xml` from an Unreal Engine crash folder that has no minidump, as on a Linux server | `CrashContext.runtime-xml` | The folder's log and its other files |
+| `macos` | A crash report in Apple's text format from a macOS application, as PLCrashReporter writes it | Its own name, with `.crashlog` added if it has another extension | |
+| `ios` | The same, from an iOS application | The same | |
+| `java` | The `.jdmp` file that the BugSplat [Java SDK](../../../sdks/desktop/java.md) writes for an exception | Its own name, with `.jdmp` added if it has another extension | |
+| `xml` | A report in BugSplat's XML format | `bsCrashReport.xml` | |
 
-When you leave `--type` out, the CLI reads the operating system recorded in the minidump and uses `windows` for a minidump made on Windows and `crashpad` for one made anywhere else. Pass `--type crashpad` for a Windows minidump whose symbols were uploaded as Breakpad `.sym` files, and `--type dotnet` for a .NET Framework minidump. When the CLI picks the type, it prints its choice to standard error, as in the first line of the output above. `--quiet` hides that line.
+`--type` is optional for a minidump. When you leave it out, the CLI reads the operating system recorded in the minidump and uses `windows` for a minidump made on Windows and `crashpad` for one made anywhere else. The CLI prints its choice to standard error, as in the first line of the output above, and `--quiet` hides that line. The CLI never picks `dotnet`, `electron`, `unity`, or `unreal`, so pass those yourself. Pass `--type crashpad` for a Windows minidump whose symbols were uploaded as Breakpad `.sym` files.
 
-The CLI checks the crash file's header and refuses a file that is not a minidump before it sends anything. A crash file with an extension other than `.dmp` is stored with `.dmp` added: `app.mdmp` is stored as `app.mdmp.dmp`.
+Every other crash file needs `--type`.
+
+The CLI checks the crash file against its type before it sends anything, and refuses a file that does not match:
+
+* A minidump is recognized by its header.
+* An Apple crash report is UTF-8 text with at least one thread header line, such as `Thread 0 Crashed:`, and a `Binary Images:` section. The CLI refuses a crash report in Apple's JSON format (`.ips`) and a PLCrashReporter report that was not converted to text.
+* `unreal-linux` takes an XML file whose root element is `FGenericCrashContext`.
+* `java` and `xml` take an XML file whose root element is `report`.
+
+The CLI stores the crash file under the name in the table: `app.mdmp` is stored as `app.mdmp.dmp`, `MyApp.crash` as `MyApp.crash.crashlog`, and an XML report under any name as `bsCrashReport.xml`.
+
+#### Unreal Engine crashes
+
+An Unreal Engine crash is a folder of files. Pass the folder's minidump as the crash file and each other file of the folder with `--attach`:
+
+```bash
+bugsplat reports upload UEMinidump.dmp --type unreal -b fred -a MyGame -v 1.0 \
+    --attach CrashContext.runtime-xml --attach MyGame.log
+```
+
+When the folder has no minidump, as on a Linux server, pass `CrashContext.runtime-xml` as the crash file:
+
+```bash
+bugsplat reports upload CrashContext.runtime-xml --type unreal-linux \
+    -b fred -a MyGameServer -v 1.0 --attach MyGame.log
+```
+
+The command takes files and no folders, so a report holds exactly the files you name. When a report includes `CrashContext.runtime-xml`, BugSplat takes the report's attributes from that file, and the values passed with `--attribute` are not kept.
 
 ### Errors from a stack trace
 
@@ -241,20 +276,22 @@ node -p "new Error('Config has no user').stack" | bugsplat reports upload \
 | `-a`, `--application` | Both, required | Application name the report is filed under |
 | `-v`, `--version` | Both, required | Application version the report is filed under |
 | `--title <TEXT>` | `feedback create`, required | Title of the feedback. Feedback with the same title is grouped together. |
-| `<FILE>` | `reports upload` | The crash file. Leave it out when you pass `--stack-trace`. |
+| `<FILE>` | `reports upload` | The crash file: a minidump, or the file that `--type` names. Leave it out when you pass `--stack-trace`. |
 | `--stack-trace <FILE>` | `reports upload` | A file that holds a stack trace in text, or `-` to read it from standard input. Requires `--type`. |
-| `--type <TYPE>` | `reports upload` | What the report holds: `windows`, `crashpad`, or `dotnet` for a crash file, and `javascript` for a stack trace |
+| `--type <TYPE>` | `reports upload` | What the report holds: one of the [crash file types](#crash-files), or `javascript` for a stack trace. Optional for a minidump, required for any other crash file and with `--stack-trace`. |
 | `--description <TEXT>` | Both | Description of the problem, shown on the report |
 | `--user <TEXT>` | Both | User to record on the report |
 | `--email <TEXT>` | Both | Email address to record on the report |
 | `--key <TEXT>` | Both | Application key to record on the report |
 | `--attribute <NAME=VALUE>` | Both | Custom attribute to record on the report. Repeat it for several attributes. |
-| `--attach <FILE>` | Both | File to store with the report, under its file name. Repeat it for several files. |
+| `--attach <FILE>` | Both | File to store with the report, under its file name. Repeat it for several files. For a crash file, this is how the other files of the same crash are sent. |
 | `--dry-run` | Both | Print what would be sent, including each file and its size, and send nothing |
 
 Each `--attach` file is stored under its file name, so two files of one report can't share a name. The CLI refuses an empty file, and a file whose name BugSplat reserves for the report itself:
 
-* another `.dmp`, `.netdmp`, or `.net64dmp` file beside a crash file
+* another `.dmp`, `.netdmp`, or `.net64dmp` file beside a minidump
+* another `.crashlog` file with `macos` or `ios`, another `.jdmp` file with `java`, and `bsCrashReport*.xml` with `xml`
+* `CrashContext.runtime-xml` with `unreal-linux`
 * `javascriptCallStack.txt` or `exceptions.json` beside a stack trace
 * `feedback*.json` or `feedback*.xml` beside feedback
 
@@ -313,7 +350,7 @@ With `--json`, both commands print one object. The `bugsplat feedback create` co
 ```
 
 * `id` is the new report's id, which `bugsplat reports get <id>` takes, and `url` is the address of the report in the web app. In a dry run, `dryRun` is `true` and `id` and `url` are `null`.
-* `type` is `feedback`, `windows`, `crashpad`, `dotnet`, or `javascript`.
+* `type` is `feedback`, `javascript`, or the crash file type.
 * `request.fields` holds the form fields as sent. `attributes` is the JSON object of the `--attribute` values, as a string.
 * `request.files` lists each file sent, with its size in bytes. The CLI sends each file's name and never its path. `request.zipped` is `true` for a crash file, whose files are sent as one zip archive.
 

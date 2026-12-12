@@ -100,4 +100,4 @@ An agent can send its own reports to a database with the [BugSplat CLI](../devel
 bugsplat feedback create -a my-agent -v 1.4.0 --title "Cache key changes on every run"
 ```
 
-`bugsplat reports upload` posts a minidump, or the stack trace of a JavaScript error with `--stack-trace` and `--type javascript`. A report holds only what the command's options pass, and `--dry-run` prints what would be sent and sends nothing.
+`bugsplat reports upload` posts a crash file, such as a minidump, an Apple crash report, or an Unreal Engine crash, or the stack trace of a JavaScript error with `--stack-trace` and `--type javascript`. A report holds only what the command's options pass, and `--dry-run` prints what would be sent and sends nothing.
