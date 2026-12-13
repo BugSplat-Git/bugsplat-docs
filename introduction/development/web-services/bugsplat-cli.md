@@ -163,30 +163,13 @@ bugsplat tool call list-groups --args '{"status":["open","regression"],"linkedDe
 
 `bugsplat feedback create` and `bugsplat reports upload` add a report to a database from a shell, without an SDK. Each sends the report to the database you name with `--database` (`-b`) or `BUGSPLAT_DATABASE`. A report holds only what the options pass: the CLI adds no user, email, or host name, and nothing it reads from the environment. As with every report, BugSplat records the IP address the report arrives from.
 
-### Scenarios
+Teams use them to:
 
-**Migrate crashes from another crash reporting service.** Export the minidumps and other crash files from the old service, upload the symbol files for each version with `bugsplat symbols upload`, then post each crash with `bugsplat reports upload` under the application name and version it came from. Pass the old service's id with `--attribute` so you can find the crash again, and space the uploads out to stay under the [rate limits](#rate-limits). Run the first few with `--dry-run` to check the type and files the CLI picks.
-
-```bash
-for dump in export/MyGame-2.1.0/*.dmp; do
-    bugsplat reports upload "$dump" -b fred -a MyGame -v 2.1.0 \
-        --attribute migrated-from="$(basename "$dump" .dmp)"
-    sleep 2
-done
-```
-
-**Report a crash in a third-party tool an agent runs.** When a compiler, game engine, or other tool crashes in an agent's runtime environment and leaves a crash file, the agent can post it to your database under the tool's name and version, with the tool's log attached. The crash then shows up on the Crashes page beside your own, and its crash group collects every later run that hits the same crash:
-
-```bash
-bugsplat reports upload ~/.cache/tool/crash.dmp -a third-party-tool -v 4.2.1 \
-    --description "Crashed while building the release target" --attach tool.log
-```
-
-**Let your agents report bugs and friction to your team.** An agent that runs in its own execution environment can file what it runs into with `bugsplat feedback create`, under a group such as `Bug` for a bug in the code or `Friction` for a slow step, a missing permission, or a confusing error. An autonomous QA agent that plays through a game might use narrower groups such as `UX (Menus)` or `UX (Gameplay)`. Each group becomes one crash group, so the database keeps a running count of what your agents hit, and your alerts and issue tracker pick the reports up like any others. See [User Feedback](#user-feedback).
-
-**Report errors from scripts and CI jobs.** A build script or a CI job that fails can post the failure with `bugsplat feedback create`, attaching its log with `--attach`, or post a Node.js error's stack trace with `bugsplat reports upload --stack-trace`. See [Errors from a stack trace](#errors-from-a-stack-trace).
-
-**Test a BugSplat setup.** Post a known crash file to a new database to check that symbols match and that alerts and issue tracker integrations fire, without building and crashing the app.
+* **Let agents report bugs and friction.** An agent that runs in its own execution environment files what it runs into as [User Feedback](#user-feedback), under a group such as `Bug` for a bug in the code or `Friction` for a slow step, a missing permission, or a confusing error. An autonomous QA agent that plays through a game might use narrower groups such as `UX (Menus)` or `UX (Gameplay)`.
+* **Report a crash in a third-party tool an agent runs.** When a compiler, game engine, or other tool crashes in an agent's environment, the agent posts the [crash file](#crash-files) under the tool's name and version, with the tool's log attached.
+* **Report errors from scripts and CI jobs.** A failed build posts its log as User Feedback, or a Node.js error's [stack trace](#errors-from-a-stack-trace).
+* **Migrate crashes from another crash reporting service.** See [Migrate existing crashes](#migrate-existing-crashes).
+* **Test a BugSplat setup.** Post a known crash file to a new database to check that symbols match and that alerts and issue tracker integrations fire, without building and crashing the app.
 
 ### User Feedback
 
@@ -268,6 +251,18 @@ bugsplat reports upload CrashContext.runtime-xml --type unreal-linux \
 ```
 
 The command takes files and no folders, so a report holds exactly the files you name. When a report includes `CrashContext.runtime-xml`, BugSplat takes the report's attributes from that file, and the values passed with `--attribute` are not kept.
+
+#### Migrate existing crashes
+
+To move crashes from another crash reporting service, export its minidumps and other crash files, upload the symbol files for each version with `bugsplat symbols upload`, then post each crash under the application name and version it came from. Pass the old service's id with `--attribute` so you can find the crash again, run the first few with `--dry-run` to check the type and files the CLI picks, and space the uploads out to stay under the [rate limits](#rate-limits):
+
+```bash
+for dump in export/MyGame-2.1.0/*.dmp; do
+    bugsplat reports upload "$dump" -b fred -a MyGame -v 2.1.0 \
+        --attribute migrated-from="$(basename "$dump" .dmp)"
+    sleep 2
+done
+```
 
 ### Errors from a stack trace
 
