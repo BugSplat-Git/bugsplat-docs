@@ -182,14 +182,7 @@ bugsplat reports upload ~/.cache/tool/crash.dmp -a third-party-tool -v 4.2.1 \
     --description "Crashed while building the release target" --attach tool.log
 ```
 
-**Let your agents report bugs and friction to your team.** An agent that runs in its own execution environment can file what it runs into with `bugsplat feedback create`: `Bug` for a bug in the code, and `Friction`, `Configuration`, or `Idea` for the other things it wants to record, such as a slow step, a missing permission, or a confusing error. A group can also be narrower, such as `UX (Menus)` or `UX (Gameplay)` for feedback an autonomous QA agent leaves while it plays through a game. Feedback in the same group goes into one crash group and the description holds the specifics of each report, so the database becomes a running list of the errors your agents hit and how often they hit them:
-
-```bash
-bugsplat feedback create -a my-agent -v 1.4.0 --group Bug \
-    --description "Checkout times out when the cart holds more than 99 items."
-```
-
-The database's integrations apply to these reports as to any other. The [alerts](../../../integrations/messanger-apps/) you set up for new reports and new groups tell your team in Slack, Microsoft Teams, Discord, or a webhook when an agent reports something, and the Create Defect button or [automatic issue creation](../../../integrations/issue-trackers/automatic-issue-creation.md) files it in your issue tracker. See [User Feedback](#user-feedback).
+**Let your agents report bugs and friction to your team.** An agent that runs in its own execution environment can file what it runs into with `bugsplat feedback create`, under a group such as `Bug` for a bug in the code or `Friction` for a slow step, a missing permission, or a confusing error. An autonomous QA agent that plays through a game might use narrower groups such as `UX (Menus)` or `UX (Gameplay)`. Each group becomes one crash group, so the database keeps a running count of what your agents hit, and your alerts and issue tracker pick the reports up like any others. See [User Feedback](#user-feedback).
 
 **Report errors from scripts and CI jobs.** A build script or a CI job that fails can post the failure with `bugsplat feedback create`, attaching its log with `--attach`, or post a Node.js error's stack trace with `bugsplat reports upload --stack-trace`. See [Errors from a stack trace](#errors-from-a-stack-trace).
 
