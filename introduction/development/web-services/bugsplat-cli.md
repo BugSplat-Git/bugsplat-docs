@@ -12,7 +12,7 @@ List this week's crash groups, read a crash report's call stack, and upload a bu
 * At a terminal, you sign in once in your browser and work in every database your BugSplat login can open.
 * A build script or CI job uploads symbol files with a Client ID and Client Secret it reads from environment variables.
 * A coding agent that can run shell commands gets the same crash data the [MCP server](mcp-server/)'s tools return. An agent that runs where no browser can open, such as a container, signs in the way a CI job does.
-* A script or a bot [posts a report](#post-reports) to a database without signing in: a User Feedback report, a crash file, or a JavaScript error.
+* A script or an agent [posts a report](#post-reports) to a database: a User Feedback report, a crash file, or a JavaScript error.
 
 ## Install
 
@@ -79,7 +79,7 @@ Name the database with `--database` (`-b`) on any command, or set `BUGSPLAT_DATA
 bugsplat groups list -b fred
 ```
 
-`bugsplat databases list` lists the databases you can open and marks your default database. The commands that work with crash data (`reports`, `groups`, `versions`, `defects`, `symbols list`, and `tool call`) use your default database when you don't name one. `bugsplat symbols upload` and `bugsplat symbols delete` change one database's symbol files, so name the database for them. `bugsplat feedback create` and `bugsplat reports upload` don't sign in, so name the database for them as well.
+`bugsplat databases list` lists the databases you can open and marks your default database. The commands that work with crash data (`reports`, `groups`, `versions`, `defects`, `symbols list`, and `tool call`) use your default database when you don't name one. `bugsplat symbols upload` and `bugsplat symbols delete` change one database's symbol files, so name the database for them. `bugsplat feedback create` and `bugsplat reports upload` don't use your default database, so name the database for them as well.
 
 ## Commands
 
@@ -161,9 +161,30 @@ bugsplat tool call list-groups --args '{"status":["open","regression"],"linkedDe
 
 ## Post reports
 
-`bugsplat feedback create` and `bugsplat reports upload` add a report to a database from a shell, without an SDK. A team can use them to track the errors and points of friction its agents and scripts run into, to migrate existing crashes to BugSplat, and to test a BugSplat setup.
+`bugsplat feedback create` and `bugsplat reports upload` add a report to a database from a shell, without an SDK. Each sends the report to the database you name with `--database` (`-b`) or `BUGSPLAT_DATABASE`. A report holds only what the options pass: the CLI adds no user, email, or host name, and nothing it reads from the environment. As with every report, BugSplat records the IP address the report arrives from.
 
-Neither command needs a sign-in, a Client ID, or a Client Secret. Like BugSplat's SDKs, each sends the report to the database you name with `--database` (`-b`) or `BUGSPLAT_DATABASE`. A report holds only what the options pass: the CLI adds no user, email, or host name, and nothing it reads from the environment. As with every report, BugSplat records the IP address the report arrives from.
+### Scenarios
+
+**Migrate crashes from another crash reporting service.** Export the minidumps and other crash files from the old service, upload the symbol files for each version with `bugsplat symbols upload`, then post each crash with `bugsplat reports upload` under the application name and version it came from. Pass the old service's id with `--attribute` so you can find the crash again, and space the uploads out to stay under the [rate limits](#rate-limits). Run the first few with `--dry-run` to check the type and files the CLI picks.
+
+```bash
+for dump in export/MyGame-2.1.0/*.dmp; do
+    bugsplat reports upload "$dump" -b fred -a MyGame -v 2.1.0 \
+        --attribute migrated-from="$(basename "$dump" .dmp)"
+    sleep 2
+done
+```
+
+**Report a crash in a third-party tool an agent runs.** When a compiler, game engine, or other tool crashes in an agent's runtime environment and leaves a crash file, the agent can post it to your database under the tool's name and version, with the tool's log attached. The crash then shows up on the Crashes page beside your own, and its crash group collects every later run that hits the same crash:
+
+```bash
+bugsplat reports upload ~/.cache/tool/crash.dmp -a third-party-tool -v 4.2.1 \
+    --description "Crashed while building the release target" --attach tool.log
+```
+
+**Track friction your agents and scripts run into.** An agent that hits a broken step, a confusing error, or a missing permission can file it with `bugsplat feedback create` under a group such as `Friction` or `Configuration`. Feedback in the same group lands in one crash group, so the most common problems rise to the top of the Summary page. See [User Feedback](#user-feedback).
+
+**Test a BugSplat setup.** Post a known crash file to a new database to check that symbols match and that alerts and issue tracker integrations fire, without building and crashing the app.
 
 ### User Feedback
 
