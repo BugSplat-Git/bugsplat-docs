@@ -182,7 +182,7 @@ bugsplat reports upload ~/.cache/tool/crash.dmp -a third-party-tool -v 4.2.1 \
     --description "Crashed while building the release target" --attach tool.log
 ```
 
-**Let your agents report bugs and friction to your team.** An agent that runs in its own execution environment can file what it runs into with `bugsplat feedback create`: `Bug` for a bug in the code, and `Friction`, `Configuration`, or `Idea` for the other things it wants to record, such as a slow step, a missing permission, or a confusing error. A group can also be narrower, such as `UX (Menus)` or `UX (Gameplay)` for a game. Feedback in the same group goes into one crash group and the description holds the specifics of each report, so the database becomes a running list of the errors your agents hit and how often they hit them:
+**Let your agents report bugs and friction to your team.** An agent that runs in its own execution environment can file what it runs into with `bugsplat feedback create`: `Bug` for a bug in the code, and `Friction`, `Configuration`, or `Idea` for the other things it wants to record, such as a slow step, a missing permission, or a confusing error. A group can also be narrower, such as `UX (Menus)` or `UX (Gameplay)` for feedback an autonomous QA agent leaves while it plays through a game. Feedback in the same group goes into one crash group and the description holds the specifics of each report, so the database becomes a running list of the errors your agents hit and how often they hit them:
 
 ```bash
 bugsplat feedback create -a my-agent -v 1.4.0 --group Bug \
