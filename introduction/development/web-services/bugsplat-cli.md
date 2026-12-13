@@ -1,8 +1,8 @@
 ---
 description: >-
-  Install the BugSplat CLI, sign in, read crash reports and crash groups, and
-  inspect, find, upload, and delete symbol files from a terminal, a build
-  script, or a coding agent.
+  Install the BugSplat CLI, sign in, read crash reports and crash groups, post
+  User Feedback, crash, and error reports, and inspect, find, upload, and
+  delete symbol files from a terminal, a build script, or a coding agent.
 ---
 
 # BugSplat CLI
@@ -12,6 +12,7 @@ List this week's crash groups, read a crash report's call stack, and upload a bu
 * At a terminal, you sign in once in your browser and work in every database your BugSplat login can open.
 * A build script or CI job uploads symbol files with a Client ID and Client Secret it reads from environment variables.
 * A coding agent that can run shell commands gets the same crash data the [MCP server](mcp-server/)'s tools return. An agent that runs where no browser can open, such as a container, signs in the way a CI job does.
+* A script or an agent [posts a report](#post-reports) to a database: a User Feedback report, a crash file, or a JavaScript error.
 
 ## Install
 
@@ -78,7 +79,7 @@ Name the database with `--database` (`-b`) on any command, or set `BUGSPLAT_DATA
 bugsplat groups list -b fred
 ```
 
-`bugsplat databases list` lists the databases you can open and marks your default database. The commands that work with crash data (`reports`, `groups`, `versions`, `defects`, `symbols list`, and `tool call`) use your default database when you don't name one. `bugsplat symbols upload` and `bugsplat symbols delete` change one database's symbol files, so name the database for them.
+`bugsplat databases list` lists the databases you can open and marks your default database. The commands that work with crash data (`reports`, `groups`, `versions`, `defects`, `symbols list`, and `tool call`) use your default database when you don't name one. `bugsplat symbols upload` and `bugsplat symbols delete` change one database's symbol files, so name the database for them. `bugsplat feedback create` and `bugsplat reports upload` don't use your default database, so name the database for them as well.
 
 ## Commands
 
@@ -90,6 +91,8 @@ bugsplat groups list -b fred
 | `bugsplat groups list`, `groups get <id>`, `groups set-status <id> <status>` | List crash groups, show one, or change its status |
 | `bugsplat versions list` | List application versions |
 | `bugsplat defects create`, `link`, `unlink` | File a crash group as a defect in your issue tracker, link it to a defect that already exists, or remove the link |
+| `bugsplat reports upload <file>` | Post a crash file to a database, or with `--stack-trace` an error from a stack trace in text |
+| `bugsplat feedback create` | Post a User Feedback report to a database |
 | `bugsplat tool list`, `tool call <name>` | List the tools of BugSplat's MCP server, or call one by name |
 | `bugsplat symbols list` | List the symbol files uploaded to a database |
 | `bugsplat symbols info <file>...` | Print each file's debug id, module name, and type |
@@ -100,7 +103,7 @@ bugsplat groups list -b fred
 
 ## Crash data
 
-The `databases`, `reports`, `groups`, `versions`, `defects`, and `symbols list` commands call the tools of BugSplat's hosted [MCP server](mcp-server/), so `bugsplat groups list` returns what a coding agent gets from the `list-groups` tool. The options are the tool's arguments, written with hyphens: the `stackKeyId` argument is `--stack-key-id`.
+The `databases`, `reports`, `groups`, `versions`, `defects`, and `symbols list` commands call the tools of BugSplat's hosted [MCP server](mcp-server/), so `bugsplat groups list` returns what a coding agent gets from the `list-groups` tool. The options are the tool's arguments, written with hyphens: the `stackKeyId` argument is `--stack-key-id`. `bugsplat reports upload` is the exception: it [posts a report](#post-reports) and calls no tool.
 
 This command lists the crash groups in MyGame 2.1 that affected five or more users since November 1, with the most affected users first:
 
@@ -155,6 +158,209 @@ bugsplat tool call list-groups --args '{"status":["open","regression"],"linkedDe
 ```
 
 [MCP Tools](mcp-server/tools.md) lists every tool and its arguments.
+
+## Post reports
+
+`bugsplat feedback create` and `bugsplat reports upload` add a report to a database from a shell, without an SDK. Each sends the report to the database you name with `--database` (`-b`) or `BUGSPLAT_DATABASE`. A report holds only what the options pass: the CLI adds no user, email, or host name, and nothing it reads from the environment. As with every report, BugSplat records the IP address the report arrives from.
+
+Teams use them to:
+
+* **Let agents report bugs and friction.** An agent that runs in its own execution environment files what it runs into as [User Feedback](#user-feedback), under a group such as `Bug` for a bug in the code or `Friction` for a slow step, a missing permission, or a confusing error. An autonomous QA agent that plays through a game might use narrower groups such as `UX (Menus)` or `UX (Gameplay)`.
+* **Report a crash in a third-party tool an agent runs.** When a compiler, game engine, or other tool crashes in an agent's environment, the agent posts the [crash file](#crash-files) under the tool's name and version, with the tool's log attached.
+* **Report errors from scripts and CI jobs.** A failed build posts its log as User Feedback, or a Node.js error's [stack trace](#errors-from-a-stack-trace).
+* **Migrate crashes from another crash reporting service.** See [Migrate existing crashes](#migrate-existing-crashes).
+* **Test a BugSplat setup.** Post a known crash file to a new database to check that symbols match and that alerts and issue tracker integrations fire, without building and crashing the app.
+
+### User Feedback
+
+`bugsplat feedback create` posts a [User Feedback](user-feedback.md) report. `--group` is required. It names the category the feedback is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`, or a narrower one such as `UX (Menus)`, `UX (Gameplay)`, or `UX (Characters)`. Feedback in the same group goes into one crash group, and the specifics of a report go in `--description`:
+
+```bash
+bugsplat feedback create -b fred -a my-agent -v 1.4.0 \
+    --group Bug \
+    --description "Checkout times out when the cart holds more than 99 items." \
+    --user build-bot --attribute runner=linux-arm64 --attach build.log
+```
+
+The command prints the new report's id and the address of the report in the web app:
+
+```
+Created user feedback 4821 in fred
+https://app.bugsplat.com/v2/crash?database=fred&id=4821
+```
+
+A User Feedback report works with the integrations a database already has. The **Create Defect** button on the report's Crash page or on its Crash Group page files the crash group as a defect in your [issue tracker](../../../integrations/issue-trackers/), and [automatic issue creation](../../../integrations/issue-trackers/automatic-issue-creation.md) applies to User Feedback reports and their crash groups. The [alerts](../../../integrations/messanger-apps/) set up for new reports and new groups in Slack, Microsoft Teams, Discord, or a webhook include User Feedback reports.
+
+### Crash files
+
+`bugsplat reports upload` posts a crash file together with the other files of the same crash. Use the application name and version you uploaded the symbol files with:
+
+```bash
+bugsplat reports upload crash.dmp -b fred -a MyApp -v 2.1.0 --attach app.log
+```
+
+```
+Type: crashpad, from the operating system recorded in the minidump.
+Uploaded crash report 4822 to fred
+https://app.bugsplat.com/v2/crash?database=fred&id=4822
+```
+
+`--type` says what the crash file is:
+
+| `--type` | The crash file | Stored as | Worth attaching |
+| --- | --- | --- | --- |
+| `windows` | A minidump from a Windows application | Its own name, with `.dmp` added if it has another extension | |
+| `crashpad` | A minidump from Crashpad or Breakpad, on any operating system | The same | |
+| `dotnet` | A minidump from a .NET Framework application | Its own name if it ends in `.dmp`, `.netdmp`, or `.net64dmp`, otherwise with `.dmp` added | |
+| `electron` | A minidump from an Electron application | As for `windows` | |
+| `unity` | A minidump from a Unity player on Windows | As for `windows` | `Player.log` |
+| `unreal` | The minidump from the crash folder of an Unreal Engine game on Windows: `UEMinidump.dmp`, or `UE4Minidump.dmp` from Unreal Engine 4 | As for `windows` | The folder's `CrashContext.runtime-xml`, its log, and its other files |
+| `unreal-linux` | `CrashContext.runtime-xml` from an Unreal Engine crash folder that has no minidump, as on a Linux server | `CrashContext.runtime-xml` | The folder's log and its other files |
+| `macos` | A crash report in Apple's text format from a macOS application, as PLCrashReporter writes it | Its own name, with `.crashlog` added if it has another extension | |
+| `ios` | The same, from an iOS application | The same | |
+| `java` | The `.jdmp` file that the BugSplat [Java SDK](../../../sdks/desktop/java.md) writes for an exception | Its own name, with `.jdmp` added if it has another extension | |
+| `xml` | A report in BugSplat's XML format | `bsCrashReport.xml` | |
+
+`--type` is optional for a minidump. When you leave it out, the CLI reads the operating system recorded in the minidump and uses `windows` for a minidump made on Windows and `crashpad` for one made anywhere else. The CLI prints its choice to standard error, as in the first line of the output above, and `--quiet` hides that line. The CLI never picks `dotnet`, `electron`, `unity`, or `unreal`, so pass those yourself. Pass `--type crashpad` for a Windows minidump whose symbols were uploaded as Breakpad `.sym` files. Every other crash file needs `--type`.
+
+The CLI checks that the crash file matches its type before it sends anything. An Apple crash report has to be in Apple's text format: the CLI refuses the JSON format (`.ips`) and a PLCrashReporter report that was not converted to text.
+
+#### Unreal Engine crashes
+
+An Unreal Engine crash is a folder of files. Pass the folder's minidump as the crash file and each other file of the folder with `--attach`:
+
+```bash
+bugsplat reports upload UEMinidump.dmp --type unreal -b fred -a MyGame -v 1.0 \
+    --attach CrashContext.runtime-xml --attach MyGame.log
+```
+
+When the folder has no minidump, as on a Linux server, pass `CrashContext.runtime-xml` as the crash file:
+
+```bash
+bugsplat reports upload CrashContext.runtime-xml --type unreal-linux \
+    -b fred -a MyGameServer -v 1.0 --attach MyGame.log
+```
+
+The command takes files and no folders, so a report holds exactly the files you name. When a report includes `CrashContext.runtime-xml`, BugSplat takes the report's attributes from that file, and the values passed with `--attribute` are not kept.
+
+#### Migrate existing crashes
+
+To move crashes from another crash reporting service, export its minidumps and other crash files, upload the symbol files for each version with `bugsplat symbols upload`, then post each crash under the application name and version it came from. Pass the old service's id with `--attribute` so you can find the crash again, run the first few with `--dry-run` to check the type and files the CLI picks, and space the uploads out to stay under the [rate limits](#rate-limits):
+
+```bash
+for dump in export/MyGame-2.1.0/*.dmp; do
+    bugsplat reports upload "$dump" -b fred -a MyGame -v 2.1.0 \
+        --attribute migrated-from="$(basename "$dump" .dmp)"
+    sleep 2
+done
+```
+
+### Errors from a stack trace
+
+With `--stack-trace`, `bugsplat reports upload` posts an error from a stack trace in text, with no crash file. `--stack-trace` takes a file, or `-` to read the stack trace from standard input, and requires `--type`. The only stack trace type is `javascript`: the text of an `Error`'s `stack`, from a browser or Node.js.
+
+The stack trace is UTF-8 text with the error's name and message on the first line, then one `at ...` line for each frame:
+
+```bash
+bugsplat reports upload --stack-trace error.txt --type javascript \
+    -b fred -a build-script -v 3.0.2 --description "Nightly build failed"
+```
+
+```
+Uploaded error report 4823 to fred
+https://app.bugsplat.com/v2/crash?database=fred&id=4823
+```
+
+`--stack-trace -` reads the stack trace from standard input:
+
+```bash
+node -p "new Error('Config has no user').stack" | bugsplat reports upload \
+    --stack-trace - --type javascript -b fred -a build-script -v 3.0.2
+```
+
+### Options
+
+| Option | Commands | What it does |
+| --- | --- | --- |
+| `-a`, `--application` | Both, required | Application name the report is filed under |
+| `-v`, `--version` | Both, required | Application version the report is filed under |
+| `--group <TEXT>` | `feedback create`, required | Category the feedback is filed under. See [User Feedback](#user-feedback). |
+| `<FILE>` | `reports upload` | The [crash file](#crash-files). Leave it out with `--stack-trace`. |
+| `--stack-trace <FILE>` | `reports upload` | A [stack trace](#errors-from-a-stack-trace) file, or `-` for standard input |
+| `--type <TYPE>` | `reports upload` | A [crash file type](#crash-files), or `javascript` for a stack trace |
+| `--description <TEXT>` | Both | Description of the problem, shown on the report |
+| `--user <TEXT>` | Both | User to record on the report |
+| `--email <TEXT>` | Both | Email address to record on the report |
+| `--key <TEXT>` | Both | Application key to record on the report |
+| `--attribute <NAME=VALUE>` | Both | Custom attribute to record on the report. Repeat it for several attributes. |
+| `--attach <FILE>` | Both | File to store with the report. Repeat it for several files. |
+| `--dry-run` | Both | Print what would be sent, including each file and its size, and send nothing |
+
+Each `--attach` file is stored under its file name, so two files of one report can't share a name. The CLI refuses an empty file, and a file whose name BugSplat reserves for the report itself, such as a second minidump beside the crash file.
+
+### Dry run and JSON output
+
+Run either command with `--dry-run` first to check what it would send:
+
+```bash
+bugsplat reports upload crash.dmp -b fred -a MyApp -v 2.1.0 --attach app.log --dry-run
+```
+
+```
+Type: crashpad, from the operating system recorded in the minidump.
+Dry run: nothing was sent.
+POST https://fred.bugsplat.com/api/commitS3CrashUpload
+  database: fred
+  appName: MyApp
+  appVersion: 2.1.0
+  crashType: Crashpad
+  crashTypeId: 5
+Files (sent first, as one zip archive, to a storage URL BugSplat provides):
+  crash.dmp (482133 bytes)
+  app.log (20480 bytes)
+```
+
+With `--json`, both commands print one object. The `bugsplat feedback create` command above prints:
+
+```json
+{
+  "dryRun": false,
+  "id": 4821,
+  "url": "https://app.bugsplat.com/v2/crash?database=fred&id=4821",
+  "database": "fred",
+  "application": "my-agent",
+  "version": "1.4.0",
+  "type": "feedback",
+  "request": {
+    "url": "https://fred.bugsplat.com/post/feedback/",
+    "fields": {
+      "database": "fred",
+      "appName": "my-agent",
+      "appVersion": "1.4.0",
+      "title": "Bug",
+      "description": "Checkout times out when the cart holds more than 99 items.",
+      "user": "build-bot",
+      "attributes": "{\"runner\":\"linux-arm64\"}"
+    },
+    "files": [
+      { "name": "build.log", "path": "build.log", "size": 18412 }
+    ],
+    "zipped": false
+  }
+}
+```
+
+* `id` is the new report's id, which `bugsplat reports get <id>` takes, and `url` is the address of the report in the web app. In a dry run, `dryRun` is `true` and `id` and `url` are `null`.
+* `type` is `feedback`, `javascript`, or the crash file type.
+* `request` holds what was sent: the form fields and each file's name and size.
+
+### Rate limits
+
+BugSplat limits how fast a database takes reports for one application version, and how fast it takes them from one IP address. A report posted with the CLI counts toward those limits like a report from an SDK. See [How Does Crash Rate Limiting Work?](../../../education/faq/how-does-crash-rate-limiting-work.md).
+
+When BugSplat turns a report down, the command prints an error, exits with code 1, and does not send the report again. For a crash file, the error holds the reason BugSplat gave. For User Feedback and for a stack trace, BugSplat gives no reason, so the error lists the possible causes.
+
+If a script or an agent posts many reports, space them out, and wait a minute before posting again after one is turned down.
 
 ## Symbol files
 
