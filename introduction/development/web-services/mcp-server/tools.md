@@ -60,7 +60,7 @@ Lists the databases you can open, in alphabetical order. Each line shows the com
 
 ## create-database
 
-Creates a database, as the **Databases** page does. The new database joins the company of the `from` database and copies its users and settings, so you need full access to `from`. Leave `from` out and your default database is used. If your access to your default database is restricted, the new database gets a new company of its own and default settings.
+Creates a database, as the **Databases** page does. The new database joins the company of the `from` database and copies its users and settings, so you need full access to `from`. Leave `from` out and your default database is used. If your access to that database is restricted, the tool refuses; pass `from` with a database you have full access to.
 
 BugSplat changes the name you ask for: characters other than letters, digits, and hyphens become hyphens. The result gives the final name; pass it as `database` to the other tools.
 
