@@ -18,7 +18,7 @@ BugSplat allows your team to create issues in [GitLab](https://gitlab.com) with 
 3. Click the link to view the new GitLab issue created by BugSplat.
 4. View the items' updates to see that stack trace and other valuable info from BugSplat.
 
-<figure><img src="../../.gitbook/assets/output.gif" alt=""><figcaption><p>Add BugSplat Item to GitLab</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/gitlab-issue-created-by-bugsplat.png" alt="A GitLab issue created by BugSplat, with a link back to the crash group, user comments, the version and the call stack"><figcaption><p>A GitLab issue created by BugSplat</p></figcaption></figure>
 
 #### Automated Defect Creation <a href="#automated-defect-creation" id="automated-defect-creation"></a>
 
