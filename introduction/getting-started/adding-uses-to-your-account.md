@@ -16,13 +16,11 @@ Once you've navigated to the Users page for the right database, click the `Add U
 
 Repeat this process for all desired databases.
 
-## Requesting Access to Team Databases 🗣️
+## Connect Your AI Tools
 
-If your team or company already has an account with BugSplat, you can request access from your team member.
+Connect your AI assistant or coding agent to BugSplat, and it can read your crash reports, crash groups, versions, and symbol files while you fix bugs. Step 3 of the [Onboarding Tool](https://app.bugsplat.com/v2/welcome) has a **Connect your AI tools** row that opens the setup steps for Claude Code, Claude, Grok Build, Codex, ChatGPT, and the BugSplat CLI.
 
-BugSplat has a tool that allows you to [Request Access](https://app.bugsplat.com/v2/sign-up/team-access/) to join an account from a team member who already has access to your team's account.
-
-Note that, for security reasons, there will be no warning if the email you send to a team member isn't received. If you do not receive an email granting you access that you double-check to make sure you submitted the right email and try again.
+To connect a tool later, click **AI Tools** in the sidebar of the BugSplat web app. The [AI Tools](https://app.bugsplat.com/v2/ai) page has the same setup steps, and so does [AI Assistants](../../integrations/ai-assistants/README.md). MCP access is included on every plan, and it is rate limited on the Free plan.
 
 {% hint style="info" %}
 **Managing User Permissions**: Looking for a doc about limiting a team member's permissions inside of a BugSplat account? Click [here](../../administration/user-management/user-permissions.md).
