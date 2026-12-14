@@ -2,6 +2,8 @@
 
 BugSplat’s Slack integration allows your team to receive alerts for new crashes and errors or new groups of crashes or errors. Receiving BugSplat alerts through Slack lets you stay on top of your application's stability and can serve as an early warning that something might be wrong.
 
+<figure><img src="../../.gitbook/assets/slack-crash-alert-from-bugsplat.png" alt="A BugSplat New Report Alert in a Slack channel, with the report link, the application and the top frames of the call stack"><figcaption><p>A BugSplat crash alert in Slack</p></figcaption></figure>
+
 {% hint style="warning" %}
 **ATTENTION USERS OF BUGSPLAT'S** [**SLACK INTEGRATION**](https://docs.bugsplat.com/integrations/messanger-apps/slack#integrating-slack-with-bugsplat-docs)
 

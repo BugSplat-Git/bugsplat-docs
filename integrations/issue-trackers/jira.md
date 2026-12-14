@@ -2,6 +2,8 @@
 
 BugSplat's Jira integration allows your team to create defects with a few clicks. Links from BugSplat to Jira allow for quick navigation from defects to crash reports. Defects created from BugSplat automatically include symbolic call stack information and other crash-specific data.
 
+<figure><img src="../../.gitbook/assets/jira-issue-created-by-bugsplat.png" alt="A Jira issue created by BugSplat, with links back to the crash report, the exception, a user comment and the symbolicated call stack"><figcaption><p>A Jira issue created by BugSplat</p></figcaption></figure>
+
 ### Integrating Jira and BugSplat
 
 1. Login to your account.
