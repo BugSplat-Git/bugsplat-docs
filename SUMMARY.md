@@ -14,6 +14,7 @@
     * [Address Sanitizer Reports](introduction/getting-started/posting-a-test-crash/myconsolecrasher-c-plus-plus/address-sanitizer-reports.md)
   * [MyDotNetFrameworkWpfCrasher (.NET Framework)](introduction/getting-started/posting-a-test-crash/mydotnetframeworkwpfcrasher/README.md)
   * [MyDotNetFrameworkHostCrasher (C++ hosting .NET Framework)](introduction/getting-started/posting-a-test-crash/mydotnetframeworkhostcrasher/README.md)
+  * [MyDotNetHostCrasher (C++ hosting .NET)](introduction/getting-started/posting-a-test-crash/mydotnethostcrasher/README.md)
   * [MyDotNetCrasher (.NET)](introduction/getting-started/posting-a-test-crash/mydotnetcrasher/README.md)
   * [MyDotNetWinUI3Crasher (.NET)](introduction/getting-started/posting-a-test-crash/mydotnetwinui3crasher/README.md)
   * [BugSplatTester (macOS)](https://github.com/BugSplat-Git/bugsplat-apple/tree/main/Example_Apps)
@@ -145,6 +146,7 @@
     * [Privacy Policy](introduction/production/security-privacy-and-compliance/privacy-policy.md)
   * [Support Responses](introduction/production/setting-up-custom-support-responses.md)
   * [BugSplat Status](http://stats.bugsplat.com)
+* [Kingdom of Crawlers](introduction/development/kingdom-of-crawlers.md)
 
 ## 🔌 API Reference
 
@@ -278,6 +280,7 @@
   * [Promotions](about/misc/promotions/README.md)
     * [March 2024 - Game Developer Free Months of Service](about/misc/promotions/march-2024-game-developer-free-months-of-service.md)
   * [Giveaways](about/misc/giveaways/README.md)
+    * [December 4-15, 2026](about/misc/giveaways/december-4-15-2026.md)
     * [April 8 - April 22, 2025](about/misc/giveaways/april-8-april-22-2025.md)
     * [Feb 18 - March 17, 2025](about/misc/giveaways/feb-18-march-17-2025.md)
     * [Jan 15 - Feb 13, 2025](about/misc/giveaways/jan-15-feb-13-2025.md)

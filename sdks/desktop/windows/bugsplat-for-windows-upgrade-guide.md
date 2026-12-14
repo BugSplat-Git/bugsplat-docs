@@ -4,7 +4,7 @@ description: Upgrading BugSplat for Windows to 9.0.0, and from versions prior to
 
 # BugSplat for Windows Upgrade Guide
 
-This guide covers the two releases of the BugSplat Windows/Xbox SDK that change what you ship or how you integrate it: [9.0.0](#upgrading-to-9.0.0), which moved the crash dialog into its own process, and [7.0.0](#upgrading-from-versions-prior-to-7.0.0), a significant upgrade of the whole SDK. If you're coming from a version before 7.0.0, read both.
+This guide covers the two releases of the BugSplat Windows/Xbox SDK that change what you ship or how you integrate it: [9.0.0](bugsplat-for-windows-upgrade-guide.md#upgrading-to-9.0.0), which moved the crash dialog into its own process, and [7.0.0](bugsplat-for-windows-upgrade-guide.md#upgrading-from-versions-prior-to-7.0.0), a significant upgrade of the whole SDK. If you're coming from a version before 7.0.0, read both.
 
 ## Upgrading to 9.0.0
 
@@ -28,14 +28,14 @@ After upgrading, force a crash on a machine that installed your application from
 
 Ship these files from the SDK's `BugSplat\<platform>\<config>\bin` folder, in the same folder as your executable:
 
-| File | Change in 9.0.0 |
-| --- | --- |
-| `BugSplatReporter.exe` | ➕ **New.** Shows the crash dialog. |
-| `BugSplatMonitor.exe` | Updated. Captures the crash, starts `BugSplatReporter.exe`, then uploads the report. |
-| `BugSplatWer.dll` | Updated. |
-| `BugSplat.dll` | Updated. Only if you link the dynamic library. |
-| Theme folder | ➕ **New, optional.** `theme.json` and `strings.en-US.json`, in `BugSplatTheme\` (9.0.1 and later; 9.0.0 used `theme\`). Ship it if you customize the dialog. |
-| `BugSplatRc.dll` | ➖ **Removed.** Delete it from your installer, your copy scripts and post-build steps, and your packaged application. Nothing loads it. |
+| File                   | Change in 9.0.0                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BugSplatReporter.exe` | ➕ **New.** Shows the crash dialog.                                                                                                                           |
+| `BugSplatMonitor.exe`  | Updated. Captures the crash, starts `BugSplatReporter.exe`, then uploads the report.                                                                         |
+| `BugSplatWer.dll`      | Updated.                                                                                                                                                     |
+| `BugSplat.dll`         | Updated. Only if you link the dynamic library.                                                                                                               |
+| Theme folder           | ➕ **New, optional.** `theme.json` and `strings.en-US.json`, in `BugSplatTheme\` (9.0.1 and later; 9.0.0 used `theme\`). Ship it if you customize the dialog. |
+| `BugSplatRc.dll`       | ➖ **Removed.** Delete it from your installer, your copy scripts and post-build steps, and your packaged application. Nothing loads it.                       |
 
 The [`BugSplat`](https://www.nuget.org/packages/BugSplat) NuGet package copies `BugSplatReporter.exe` to your output with the rest of the native runtime, so a .NET application needs no project changes. If you copy BugSplat's files yourself, for example next to a native host's executable, copy `BugSplatReporter.exe` too. See [BugSplat for .NET](../bugsplat-for-dot-net.md).
 
@@ -57,13 +57,13 @@ Apart from that optional call, no code changes are required.
 
 ## Upgrading From Versions Prior to 7.0.0
 
-The BugSplat Windows/Xbox SDK underwent a significant upgrade in version 7.0.0. Customers upgrading from earlier versions can use this section to assist their migration.&#x20;
+The BugSplat Windows/Xbox SDK underwent a significant upgrade in version 7.0.0. Customers upgrading from earlier versions can use this section to assist their migration.
 
 ### Architecture Changes
 
 BsSndRpt.exe has been replaced by BugSplatMonitor.exe. When BugSplat is initialized, `BugSplatMonitor.exe` is launched and is responsible for generating minidump files from the primary application process. Since 9.0.0, the monitor then starts `BugSplatReporter.exe`, which displays a dialog prompting the user for additional information related to a crash, and sends the report to BugSplat.
 
-BugSplat now integrates with the local WER service to capture crashes that cannot be caught by application code.  Crashes that can only be handled via a WER callback include fast-fail errors and certain types of memory overwrites. A new module, `BugSplatWer.dll`, must be installed with your application and configured in the registry to enable WER integration. Note that when WER handles an exception, there is no opportunity for application code to participate in the crash report. As a result, code in the Global Exception Filter is not executed.
+BugSplat now integrates with the local WER service to capture crashes that cannot be caught by application code. Crashes that can only be handled via a WER callback include fast-fail errors and certain types of memory overwrites. A new module, `BugSplatWer.dll`, must be installed with your application and configured in the registry to enable WER integration. Note that when WER handles an exception, there is no opportunity for application code to participate in the crash report. As a result, code in the Global Exception Filter is not executed.
 
 ### Code Changes
 
@@ -79,7 +79,7 @@ Several of the BugSplat method names have been changed:
 
 | Old Method Name           | New Method Name    |
 | ------------------------- | ------------------ |
-| setDefaultUserName        | SetUser             |
+| setDefaultUserName        | SetUser            |
 | setDefaultUserEmail       | SetEmail           |
 | setDefaultUserDescription | SetUserDescription |
 | setNotes                  | SetNotes           |
@@ -104,11 +104,11 @@ Copy `BugSplatMonitor.exe`, `BugSplatReporter.exe`, and `BugSplatWer.dll` to you
 
 #### **Redistributable Files**
 
-Your installer must install `BugSplatMonitor.exe`, `BugSplatReporter.exe`, and `BugSplatWer.dll`, plus `BugSplat.dll` if you link the dynamic library. There is no longer a `BsSndRpt.exe` to install, and since 9.0.0 there's no `BugSplatRc.dll` either. These files should all be located in the same directory as your primary executable. See [Update Your Installer](#update-your-installer) for the optional `BugSplatTheme` folder.
+Your installer must install `BugSplatMonitor.exe`, `BugSplatReporter.exe`, and `BugSplatWer.dll`, plus `BugSplat.dll` if you link the dynamic library. There is no longer a `BsSndRpt.exe` to install, and since 9.0.0 there's no `BugSplatRc.dll` either. These files should all be located in the same directory as your primary executable. See [Update Your Installer](bugsplat-for-windows-upgrade-guide.md#update-your-installer) for the optional `BugSplatTheme` folder.
 
 #### **Registry Changes**
 
-To enable BugSplat to register for WER callbacks, register the `BugSplatWer.dll` module as shown below.  This registry entry should be a `DWORD` whose name is the path to the `BugSplatWer.dll` file installed in the same location as your executable. The value should be `0`.
+To enable BugSplat to register for WER callbacks, register the `BugSplatWer.dll` module as shown below. This registry entry should be a `DWORD` whose name is the path to the `BugSplatWer.dll` file installed in the same location as your executable. The value should be `0`.
 
 Most applications should create the WER registry key at the following location:
 
@@ -126,11 +126,11 @@ Here is that value shown highlighted in the registry editor for one of our sampl
 
 <figure><img src="../../../.gitbook/assets/image (1) (1) (1).png" alt=""><figcaption></figcaption></figure>
 
-##### **Optional: Suppressing WER Local Dumps**
+**Optional: Suppressing WER Local Dumps**
 
 The `LocalDumps` registry values described in this section are **optional**. BugSplat's WER integration works fully with only the `RuntimeExceptionHelperModules` entry above. BugSplat does not read the dump files that WER writes: when WER hands a crash to `BugSplatWer.dll`, `BugSplatWer.dll` writes its own minidump of the crashed process into the crash folder, using the minidump type configured via `SetMiniDumpType`, and `BugSplatMonitor.exe` uploads that file.
 
-If [WER local dump collection](https://learn.microsoft.com/en-us/windows/win32/wer/collecting-user-mode-dumps) is enabled on a machine, WER will also write its own copy of each crash dump, typically under `%LOCALAPPDATA%\CrashDumps`. To prevent this duplicate dump for your application, create the following registry key:&#x20;
+If [WER local dump collection](https://learn.microsoft.com/en-us/windows/win32/wer/collecting-user-mode-dumps) is enabled on a machine, WER will also write its own copy of each crash dump, typically under `%LOCALAPPDATA%\CrashDumps`. To prevent this duplicate dump for your application, create the following registry key:
 
 ```
 Computer\HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\{Application Name}
@@ -147,4 +147,3 @@ Here's an example of this shown in the registry editor:
 If local dump collection is not enabled on the machine, omitting this key has no effect on BugSplat.
 
 For additional information, see [WER Settings](https://learn.microsoft.com/en-us/windows/win32/wer/wer-settings) and [Collecting User-Mode Dumps](https://learn.microsoft.com/en-us/windows/win32/wer/collecting-user-mode-dumps).
-

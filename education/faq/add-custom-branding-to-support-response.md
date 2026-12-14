@@ -17,4 +17,4 @@ In conclusion, using BugSplat for software crash reporting provides a range of a
 
 BugSplat allows users to customize support messages with their branding and create unique support responses for different crash types, increasing the likelihood of successful troubleshooting.
 
-<figure><img src="../../.gitbook/assets/End User Support Response Page (1).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/End User Support Response Page.png" alt=""><figcaption></figcaption></figure>

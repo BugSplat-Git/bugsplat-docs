@@ -1,7 +1,7 @@
-# Quickly Submitting Your First Crash in Under 5 Minutes
+# 🚀 Post Your First Crash in Five Minutes
 
 {% hint style="success" %}
-This is the **fast lane**: you'll post a _sample_ crash using the in-app Onboarding Tool, without writing any code, just to see BugSplat in action. When you're ready to send crashes from your own application, follow the full [Getting Started](README.md) guide.
+This is the **fast lane**: you'll post a _sample_ crash using the in-app Onboarding Tool, without writing any code, just to see BugSplat in action. When you're ready to send crashes from your own application, follow the full [Getting Started](./) guide.
 {% endhint %}
 
 Submitting a sample crash to your new BugSplat account is a quick and straightforward process that can be completed in under 5 minutes. Follow the steps below to get started easily:
@@ -32,8 +32,6 @@ Before selecting a platform or SDK, use the Onboarding Tool to add your developm
 ### Step 4: Select Your First Platform or SDK
 
 BugSplat supports [a wide range of platforms and SDKs](../../sdks/), providing comprehensive crash reporting capabilities. Choose your platform or SDK from our extensive list of over 25 options. Select the one that matches your application's development environment.
-
-
 
 <figure><img src="../../.gitbook/assets/post_sample_crash-3.png" alt="" width="563"><figcaption></figcaption></figure>
 

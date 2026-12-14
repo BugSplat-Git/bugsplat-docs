@@ -183,11 +183,11 @@ In an app with `uiAccess="true"`, crashes are captured through Windows Error Rep
 void SetCrashType(int crashTypeId);
 ```
 
-**Description:** Overrides the BugSplat crash type id stamped on uploaded crashes. By default native crashes are uploaded as `Native` (id `1`). Set this when a higher-level integration needs the server to process the crash differently. For example, a Unity IL2CPP integration sets `15` (`UnityNative`: "a native crash with an additional file containing the managed call stack"), which is the crash type the BugSplat backend uses to apply `LineNumberMappings.json` and symbolicate managed (C#) frames.
+**Description:** Overrides the BugSplat crash type id stamped on uploaded crashes. By default native crashes are uploaded as `Native` (id `1`). Set this when a higher-level integration needs the server to process the crash differently. If your C++ program loads .NET and calls into managed code, set `8` (`.NET`) before loading the runtime so BugSplat names the managed (C#) frames in its minidumps; see Native Applications That Host .NET in [BugSplat for .NET](../bugsplat-for-dot-net.md). As another example, a Unity IL2CPP integration sets `15` (`UnityNative`: "a native crash with an additional file containing the managed call stack"), which is the crash type the BugSplat backend uses to apply `LineNumberMappings.json` and symbolicate managed (C#) frames.
 
 **Parameters:**
 
-* `crashTypeId` - the BugSplat crash type id (default `1` = Native; `15` = UnityNative)
+* `crashTypeId` - the BugSplat crash type id (default `1` = Native; `8` = .NET, for C++ programs that host .NET; `15` = UnityNative)
 
 ***
 

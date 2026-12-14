@@ -2,10 +2,11 @@
 description: >-
   What a coding agent needs to add BugSplat to an app: the values to ask the
   developer for, SDK downloads that don't need a login, symbol upload, how to
-  confirm a test crash arrived, and reading crashes through the MCP server.
+  confirm a test crash arrived, reading crashes, and posting reports from a
+  shell
 ---
 
-# For AI Coding Agents
+# 🤖 For AI Coding Agents
 
 You can hand a BugSplat integration to a coding agent such as Claude Code, Grok Build or GitHub Copilot. This page lists what the agent needs from you, where it can download each SDK without signing in, and how it can confirm that a test crash reached your database.
 
@@ -17,10 +18,10 @@ Every page is available as Markdown: add `.md` to its URL, for example `https://
 
 ## Values to get from the developer
 
-| Value | Where the developer finds it | Environment variable |
-| --- | --- | --- |
-| Database name | The [Database](https://app.bugsplat.com/v2/database) page | `BUGSPLAT_DATABASE` |
-| Application name and version | Their product. The app and the symbol upload must use the same values. | |
+| Value                             | Where the developer finds it                                                                      | Environment variable                                     |
+| --------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Database name                     | The [Database](https://app.bugsplat.com/v2/database) page                                         | `BUGSPLAT_DATABASE`                                      |
+| Application name and version      | Their product. The app and the symbol upload must use the same values.                            |                                                          |
 | OAuth Client ID and Client Secret | The OAuth tab of the [Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page | `SYMBOL_UPLOAD_CLIENT_ID`, `SYMBOL_UPLOAD_CLIENT_SECRET` |
 
 The developer creates the database and the OAuth client in the web app. Ask them to do it; don't sign in with their email address and password to do it for them.
@@ -33,10 +34,10 @@ Keep the Client Secret out of the repository. Read it from the environment, or f
 
 Most SDKs install from a package manager; the platform's page names the package. The Windows SDKs are also zip files you can download without a login:
 
-| SDK | Download |
-| --- | --- |
-| [BugSplat for Windows (C++)](../../sdks/desktop/windows/) | `https://app.bugsplat.com/download/bugsplat-windows.zip`, or in a `.vcxproj`, the [BugSplat](https://www.nuget.org/packages/BugSplat) NuGet package, which gives the project the C API (see [NuGet](../../sdks/desktop/windows/#nuget)) |
-| [BugSplat for .NET](../../sdks/desktop/bugsplat-for-dot-net.md) | The [BugSplat](https://www.nuget.org/packages/BugSplat) NuGet package, or `https://app.bugsplat.com/download/bugsplat-dotnet.zip` |
+| SDK                                                             | Download                                                                                                                                                                                                                                |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [BugSplat for Windows (C++)](../../sdks/desktop/windows/)       | `https://app.bugsplat.com/download/bugsplat-windows.zip`, or in a `.vcxproj`, the [BugSplat](https://www.nuget.org/packages/BugSplat) NuGet package, which gives the project the C API (see [NuGet](../../sdks/desktop/windows/#nuget)) |
+| [BugSplat for .NET](../../sdks/desktop/bugsplat-for-dot-net.md) | The [BugSplat](https://www.nuget.org/packages/BugSplat) NuGet package, or `https://app.bugsplat.com/download/bugsplat-dotnet.zip`                                                                                                       |
 
 Each zip URL returns the latest release. Releases after 9.2.0 can also be pinned: add `?version=` and the release's version number. A version that isn't available returns a 404.
 
@@ -90,3 +91,14 @@ Once crashes are arriving, the agent can work with them through BugSplat's hoste
 The server's tools list and read crash reports, crash groups, versions and symbol files, file a crash group as a defect in the database's connected issue tracker, and mark a group fixed. To confirm a test crash with it, ask for the latest reports in the database and match the application, version and crash time as in step 3 above. [MCP Server](../development/web-services/mcp-server/) has the setup steps for each client, and [MCP Tools](../development/web-services/mcp-server/tools.md) lists every tool and its arguments.
 
 An agent that can't connect to an MCP server can run the [BugSplat CLI](../development/web-services/bugsplat-cli.md), whose commands call the same tools: `bugsplat reports list` lists the latest reports, and `bugsplat reports get <id>` shows one in full. Where no browser can open, the CLI signs in with the Client ID and Client Secret from the environment variables above.
+
+## Posting reports from a shell
+
+An agent can send its own reports to a database with the [BugSplat CLI](../development/web-services/bugsplat-cli.md#post-reports), without an SDK. `bugsplat feedback create` posts a User Feedback report, for example an error or a point of friction the agent ran into. `--group` names the category to file it under, such as `Bug`, `Friction`, `Configuration`, or `Idea`, and the command reads the database from `BUGSPLAT_DATABASE`:
+
+```bash
+bugsplat feedback create -a my-agent -v 1.4.0 --group Bug \
+    --description "Checkout times out when the cart holds more than 99 items."
+```
+
+`bugsplat reports upload` posts a crash file, such as a minidump, an Apple crash report, or an Unreal Engine crash, or the stack trace of a JavaScript error with `--stack-trace` and `--type javascript`. A report holds only what the command's options pass, and `--dry-run` prints what would be sent and sends nothing. An agent can use it to report a crash in a third-party tool it runs, such as a compiler or a game engine, under that tool's name and version. [Post reports](../development/web-services/bugsplat-cli.md#post-reports) lists more uses.
