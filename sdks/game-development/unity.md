@@ -236,7 +236,7 @@ In addition to crash reporting, BugSplat supports collecting non-crashing [user 
 
 The first argument to `PostFeedback` is the group: the category the report is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. A group can also be narrower, such as `UX (Menus)`. Put the specifics of one report in the description.
 
-<figure><img src="../../.gitbook/assets/unity-sample-feedback.png" alt="The sample's Leave Feedback dialog"><figcaption><p>The sample's <strong>Leave feedback</strong> scenario collects a group and description and posts them with <code>PostFeedback</code>.</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/unity-sample-feedback.png" alt="The sample's Leave Feedback dialog"><figcaption><p>The sample's <strong>Leave feedback</strong> scenario collects the user's feedback and posts it with <code>PostFeedback</code>.</p></figcaption></figure>
 
 ```csharp
 StartCoroutine(BugSplat.Instance.PostFeedback("Bug", "Nothing happens when I tap the login button"));
