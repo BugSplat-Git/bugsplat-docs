@@ -1,7 +1,7 @@
 ---
 description: >-
-  Crash reporting for Unity 7's CoreCLR scripting backend: native crashes, C#
-  exceptions, and hangs with C# function names, file names, and line numbers.
+  Crash reporting for Unity 7's CoreCLR scripting backend: native crashes and C#
+  exceptions with C# function names, file names, and line numbers, plus hangs.
 ---
 
 # Unity CoreCLR Crash Reporting
@@ -48,7 +48,7 @@ When a CoreCLR player crashes, BugSplat's crash handler adds a small amount of t
 **C# frames show as addresses, like `0x00007ffd2aa2efe6`.** Check that:
 
 * The crash came from a CoreCLR player built with BugSplat for Unity 5.2 or later.
-* The build's symbols were uploaded. The build log shows `uploading N script PDBs from Library/Bee` and a successful symbol upload. Symbol upload needs [credentials](symbol-upload.md).
+* The build's symbols were uploaded, including your script PDBs. The build log shows a successful symbol upload; at the default **Managed Stack Trace Information** setting it also shows `uploading N script PDBs from Library/Bee`. Symbol upload needs [credentials](symbol-upload.md).
 * The `.dll` files in the build's `Managed` folder were uploaded with that version. Rebuilding changes them, so upload symbols from the same build you ship.
 
-**C# frames have names but no file names or line numbers.** The script PDBs for that build weren't uploaded. Look for the `script PDBs` line in the build log, and check that the build was made in the same project folder it was uploaded from.
+**C# frames have names but no file names or line numbers.** The script PDBs for that build weren't uploaded. Check that the build log shows them in a successful symbol upload (at the default setting, the `script PDBs` line), and that the build was made in the same project folder it was uploaded from.
