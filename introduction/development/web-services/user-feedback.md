@@ -104,7 +104,7 @@ Special XML characters in group and description (`&`, `<`, `>`, `"`, `'`) must b
 | `group`       | No\*     | Group to file the report under; if omitted, a truncated `description` is used instead |
 | `description` | No\*     | Detailed description of the issue (can be empty)    |
 
-\* At least one of `group` or `description` must be provided.
+\* At least one of `group` or `description` must be provided. The legacy `title` field counts as `group`.
 
 ## Uploading via Presigned URL
 
