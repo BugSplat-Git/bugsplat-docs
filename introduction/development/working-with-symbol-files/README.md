@@ -18,7 +18,7 @@ For [macOS](../../../sdks/desktop/macos.md) applications, symbols files end with
 
 For TypeScript and [JavaScript](../../../sdks/web/javascript.md) applications, symbols are files with a **.js.map** extension.
 
-Upload symbol files with the [BugSplat CLI](upload-symbols-with-the-bugsplat-cli.md)'s `bugsplat symbols upload` command. With the `-m` argument, the command [generates Crashpad **.sym** files](upload-symbols-with-the-bugsplat-cli.md#dump-syms) from your binaries as it uploads them. The [symbol-upload](upload-symbols-with-symbol-upload.md) tool remains fully supported. The CLI uses its short options, except for the Client ID and Client Secret, which it reads from environment variables or `--client-id` and `--client-secret`.
+Upload symbol files with the [BugSplat CLI](upload-symbols-with-the-bugsplat-cli.md)'s `bugsplat symbols upload` command. With the `-m` argument, the command [generates Crashpad **.sym** files](upload-symbols-with-the-bugsplat-cli.md#dump-syms) from your binaries as it uploads them. The [symbol-upload](upload-symbols-with-symbol-upload.md) tool remains fully supported. The CLI takes the same short options as `symbol-upload`, except for the Client ID and Client Secret, which the CLI reads from environment variables or `--client-id` and `--client-secret`.
 
 <figure><img src="../../../.gitbook/assets/image (50).png" alt=""><figcaption><p>BugSplat Versions Page</p></figcaption></figure>
 
