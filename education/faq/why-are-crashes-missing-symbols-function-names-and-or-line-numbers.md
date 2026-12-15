@@ -40,7 +40,7 @@ You can search across symbol stores by clicking **Clear filters**. Search by GUI
 
 <figure><img src="../../.gitbook/assets/image (84).png" alt=""><figcaption><p>Symbols Page No Results</p></figcaption></figure>
 
-Searching the GUID `B60B580592334258BBB3B8CD5BA7B2BF2` yielded no results; therefore, BugSplat will be unable to resolve file names and line numbers. You will need to upload the correct symbols with [symbol-upload](../../introduction/development/working-with-symbol-files/upload-symbols-with-symbol-upload.md) or manually via the BugSplat [web application](../../introduction/development/working-with-symbol-files/how-to-manually-upload-symbols.md).
+Searching the GUID `B60B580592334258BBB3B8CD5BA7B2BF2` yielded no results; therefore, BugSplat will be unable to resolve file names and line numbers. You will need to upload the correct symbols with the [BugSplat CLI](../../introduction/development/working-with-symbol-files/upload-symbols-with-the-bugsplat-cli.md), the [symbol-upload](../../introduction/development/working-with-symbol-files/upload-symbols-with-symbol-upload.md) tool, or manually via the BugSplat [web application](../../introduction/development/working-with-symbol-files/how-to-manually-upload-symbols.md).
 
 Once the correct symbols have been uploaded, you will need to [reprocess](../how-tos/reprocessing-crashes.md) or [batch reprocess](../how-tos/batch-reprocess-crashes.md) crashes that rely on these symbols.
 
@@ -50,13 +50,19 @@ Once the correct symbols have been uploaded, you will need to [reprocess](../how
 BugSplat will cache missed lookups to external symbol servers for 6 hours. If you upload symbols after they were requested, those symbol lookups will be skipped until the miss-cache entry clears. You can clear it yourself from the [Symbols](https://app.bugsplat.com/v2/database/symbols) page. See [Miss-Cache](../../introduction/development/working-with-symbol-files/symbol-servers.md#miss-cache).
 {% endhint %}
 
-BugSplat's [symbol-upload](https://docs.bugsplat.com/introduction/development/working-with-symbol-files/upload-symbols-with-symbol-upload) tool can be used to create a [SymSrv-compatible](https://learn.microsoft.com/en-us/windows/win32/debug/symbol-servers-and-symbol-stores) directory structure that can be [self-hosted](../../introduction/development/working-with-symbol-files/upload-symbols-with-symbol-upload.md#self-hosted-symbol-servers). BugSplat supports connecting to external symbols via HTTP (including Azure Blob Storage) or AWS S3. Our backend will access the external symbols and cache them locally for faster lookup.
+The [BugSplat CLI](../../introduction/development/working-with-symbol-files/upload-symbols-with-the-bugsplat-cli.md#self-hosted-symbol-servers) and the [symbol-upload](../../introduction/development/working-with-symbol-files/upload-symbols-with-symbol-upload.md#self-hosted-symbol-servers) tool can create a [SymSrv-compatible](https://learn.microsoft.com/en-us/windows/win32/debug/symbol-servers-and-symbol-stores) directory structure that you can self-host. BugSplat supports connecting to external symbols via HTTP (including Azure Blob Storage) or AWS S3. Our backend will access the external symbols and cache them locally for faster lookup.
 
 For Windows games running under Proton (Steam Deck, Steam Play), see [How do I get symbols for Proton / Wine frames?](proton-symbol-server.md)
 
 ### Tools
 
-We offer a few tools that you can use to verify the GUIDs of symbols on your local system.
+To check the GUIDs of symbol files on your local system, run `bugsplat symbols info` from the [BugSplat CLI](../../introduction/development/web-services/bugsplat-cli.md#inspect-local-files). It reads PE, PDB, ELF, Mach-O, and Breakpad `.sym` files and `.dSYM` bundles:
+
+```bash
+bugsplat symbols info build/Release/MyApp.pdb
+```
+
+`bugsplat symbols find --debug-id <GUID> --path <folder>` searches folders for the file with a given GUID. We also offer these single-purpose tools:
 
 {% embed url="https://github.com/BugSplat-Git/pdb-guid" %}
 

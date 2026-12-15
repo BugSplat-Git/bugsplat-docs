@@ -18,11 +18,15 @@ For [macOS](../../../sdks/desktop/macos.md) applications, symbols files end with
 
 For TypeScript and [JavaScript](../../../sdks/web/javascript.md) applications, symbols are files with a **.js.map** extension.
 
-Symbol files can be uploaded via [symbol-upload](upload-symbols-with-symbol-upload.md). Additionally, Crashpad **.sym** files can be [generated automatically](upload-symbols-with-symbol-upload.md#dump-syms) by invoking symbol-upload with the `-m` argument.
+Upload symbol files with the [BugSplat CLI](upload-symbols-with-the-bugsplat-cli.md)'s `bugsplat symbols upload` command. With the `-m` argument, the command [generates Crashpad **.sym** files](upload-symbols-with-the-bugsplat-cli.md#dump-syms) from your binaries as it uploads them. The [symbol-upload](upload-symbols-with-symbol-upload.md) tool remains fully supported and uses the same short options.
 
 <figure><img src="../../../.gitbook/assets/image (50).png" alt=""><figcaption><p>BugSplat Versions Page</p></figcaption></figure>
 
 ## Additional Resources
+
+{% content-ref url="upload-symbols-with-the-bugsplat-cli.md" %}
+[upload-symbols-with-the-bugsplat-cli.md](upload-symbols-with-the-bugsplat-cli.md)
+{% endcontent-ref %}
 
 {% content-ref url="upload-symbols-with-symbol-upload.md" %}
 [upload-symbols-with-symbol-upload.md](upload-symbols-with-symbol-upload.md)
