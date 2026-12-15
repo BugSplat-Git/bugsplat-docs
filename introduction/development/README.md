@@ -12,9 +12,11 @@ This section includes articles that are useful for using BugSplat and getting th
 
 [**Grouping Crashes**](grouping-crashes.md) - define rules that group a set of crashes at some level other than the top level of the call stack.
 
+[**Stack Explorer**](stack-explorer.md) - shows every call path that led to a crash group and opens the crashes that took each one.
+
 [**Commenting**](commenting.md) - is BugSplat's built-in comment tool and issue tracker.
 
-[**3rd Party Tools**](integrating-with-tools/) - compliment your workflow by integrating BugSplat with your issue tracker, messaging app, or another tool.
+**3rd Party Tools** - compliment your workflow by integrating BugSplat with your [issue tracker](../../integrations/issue-trackers/), [messaging app](../../integrations/messanger-apps/), or another tool.
 
 [**API**](web-services/) – is an overview of the BugSplat API.
 

@@ -14,7 +14,7 @@ Symbol-upload is a cross-platform application that automatically uploads [symbol
 Uploaded symbols but still seeing missing function names or line numbers? See [Why are crashes missing symbols?](../../../education/faq/why-are-crashes-missing-symbols-function-names-and-or-line-numbers.md) to diagnose.
 {% endhint %}
 
-The symbol-upload tool can be installed by [npm](https://npmjs.com/package/@bugsplat/symbol-upload) and used as a [CLI tool](https://github.com/BugSplat-Git/symbol-upload?tab=readme-ov-file#command-line) or a [javascript library](https://github.com/BugSplat-Git/symbol-upload?tab=readme-ov-file#api). We also provide a [GitHub Action](https://github.com/BugSplat-Git/symbol-upload?tab=readme-ov-file#action) that can be added to your build workflow.
+The symbol-upload tool can be installed by [npm](https://npmjs.com/package/@bugsplat/symbol-upload) and used as a [CLI tool](https://github.com/BugSplat-Git/symbol-upload?tab=readme-ov-file#command-line) or a [javascript library](https://github.com/BugSplat-Git/symbol-upload?tab=readme-ov-file#api). We also provide a [GitHub Action](https://github.com/BugSplat-Git/symbol-upload?tab=readme-ov-file#action) that can be added to your build workflow. The [BugSplat CLI](../web-services/bugsplat-cli.md)'s `bugsplat symbols upload` command takes the same options; [Coming from symbol-upload](../web-services/bugsplat-cli.md#coming-from-symbol-upload) maps each one.
 
 ```bash
 npm i -g @bugsplat/symbol-upload
@@ -123,7 +123,7 @@ You can use the `-r` flag to remove a symbol store instead of uploading. This is
 
 OAuth2 Client ID and Client Secret credentials are required via the `-i` and `-s` arguments and are created on the [OAuth Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page.  Note that you only need the 'Symbols' scope.  We no longer accept username/password for symbol uploads.
 
-### Apple <a href="#improving-upload-speeds" id="improving-upload-speeds"></a>
+### Apple <a href="#apple" id="apple"></a>
 
 MacOS and iOS builds typically generate `.app` or `.xcarchive` files. To upload bundled `.dSYM` files, point symbol-upload at the `.app` or `.xcarchive` file, and use a glob that instructs symbol-upload to search for `.dSYM` files recursively.
 
@@ -131,9 +131,19 @@ MacOS and iOS builds typically generate `.app` or `.xcarchive` files. To upload 
 symbol-upload ... -d "/path/to/build.xcarchive -f "**/*.dSYM"
 ```
 
-### Dump Syms <a href="#improving-upload-speeds" id="improving-upload-speeds"></a>
+### Dump Syms <a href="#dump-syms" id="dump-syms"></a>
 
 BugSplat can generate [Crashpad symbol files](https://github.com/google/breakpad/blob/master/docs/symbol_files.md) as part of the upload process. The Crashpad symbol files have a `.sym` format and are useful for cross-platform applications. BugSplat has integrated [Mozilla's dump-syms](https://github.com/mozilla/dump_syms) into symbol-upload, which allows developers to skip building Breakpad. To generate a `.sym` file at upload time, specify the `-m` flag when invoking symbol-upload.
+
+{% hint style="warning" %}
+`-m` needs the native dump_syms module from the [node-dump-syms](https://github.com/BugSplat-Git/node-dump-syms) package, which downloads it in an install script. The prebuilt binaries above and the GitHub Action include it. If you add `@bugsplat/symbol-upload` to a project and install it with a package manager that skips dependency install scripts, the module is never downloaded and `-m` fails with `Can't import dump_syms!`. Let node-dump-syms run its install script:
+
+* **Bun:** add `"trustedDependencies": ["node-dump-syms"]` to `package.json` and reinstall.
+* **pnpm 10 and later:** add `"pnpm": { "onlyBuiltDependencies": ["node-dump-syms"] }` to `package.json`, or run `pnpm approve-builds`.
+* **npm:** don't install with `--ignore-scripts`.
+
+If symbol-upload runs in CI with errors allowed (for example, `continue-on-error` in GitHub Actions), a failed `-m` upload won't fail the build. Check the step's output to confirm the `.sym` files were uploaded.
+{% endhint %}
 
 ### Self-Hosted Symbol Servers
 

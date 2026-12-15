@@ -36,6 +36,14 @@ First, users can filter the crashes using the [Searching](searching/search.md) a
 
 Second, users can select different data types using the **Column Visibility** dropdown to change what data is visible.
 
+You can also resize and reorder the columns:
+
+* Drag the divider between two column headers to change a column's width. Hold the pointer at the right edge of the table and the table scrolls, so the last column can grow wider than the screen.
+* Drag a column's name in the header to move the column. With the keyboard, press Tab until a column's name is focused, then press **Alt+Shift+Left Arrow** or **Alt+Shift+Right Arrow**. The checkbox and expand columns stay at the left.
+* After you move a column, a **Reset column order** button (the circular arrow) appears next to **Column Visibility**. Click it to put the columns back in their default order.
+
+Each table keeps its column order, widths, and visibility in your browser, so they're the same the next time you open the page in that browser.
+
 Third, users can sort by ascending or descending order in a column by clicking on the header text of that column.
 
 Fourth, users can click the **>** on each individual row to expand that row and view more details about a specific crash. These details include crash metadata, the call stack of the crashing thread, and a list of files that were attached to the crash report.
@@ -58,7 +66,7 @@ The **Report Details** panel contains information about the crash and the user w
 
 ### Active Thread
 
-The **Method** column contains a list of functions in the stack trace of the thread that caused the program to crash. Depending on the [platform](../getting-started/integrations/) you may see methods that don't match your source code. This is because platforms such as [Windows Native](../getting-started/integrations/desktop/cplusplus/), [.NET](../getting-started/integrations/desktop/bugsplat-for-dot-net.md), [Crashpad](../getting-started/integrations/desktop/crashpad), [Breakpad](../getting-started/integrations/desktop/breakpad.md), [macOS](../getting-started/integrations/desktop/macos.md), [Unity Native](../getting-started/integrations/game-development/unity.md), and [Unreal](../getting-started/integrations/game-development/unreal-engine.md) require you to upload [symbols](working-with-symbol-files/) for each version you release in order to calculate the correct method names. For more information on how to upload symbols please see the documentation for your [platform](../getting-started/integrations/).
+The **Method** column contains a list of functions in the stack trace of the thread that caused the program to crash. Depending on the [platform](../../sdks/) you may see methods that don't match your source code. This is because platforms such as [Windows Native](../../sdks/desktop/windows/), [.NET](../../sdks/desktop/bugsplat-for-dot-net.md), [Crashpad](../../sdks/desktop/crashpad), [Breakpad](../../sdks/desktop/breakpad.md), [macOS](../../sdks/desktop/macos.md), [Unity Native](../../sdks/game-development/unity.md), and [Unreal](../../sdks/game-development/unreal-engine.md) require you to upload [symbols](working-with-symbol-files/) for each version you release in order to calculate the correct method names. For more information on how to upload symbols please see the documentation for your [platform](../../sdks/).
 
 ![](../../.gitbook/assets/active-thread-july-21.png)
 
@@ -66,7 +74,7 @@ Clicking the **>** (greater than symbol) in the left-most column will expand the
 
 The **Row Details** view will display the **Group Rules**, **Ignore Function**, and **Ignore File** buttons that will allow you to [modify the way your reports are grouped](grouping-crashes.md). Grouping at a different level of the call stack is called [subkeying](../../education/bugsplat-terminology.md#subkey) and is useful in cases such as a crash that occurs in a 3rd party library, or when additional stack frames are added by a crash reporter.
 
-Additionally, for [Windows Native](../getting-started/integrations/desktop/cplusplus/) crashes the **Row Details** view will show a table of [Local Variables and Function Arguments.](https://blog.bugsplat.com/local-variables-function-arguments/)
+Additionally, for [Windows Native](../../sdks/desktop/windows/) crashes the **Row Details** view will show a table of [Local Variables and Function Arguments.](https://blog.bugsplat.com/local-variables-function-arguments/)
 
 The Crash page includes valuable information like crash time, environment, corresponding function name and line number, containing [stack key](../../education/bugsplat-terminology.md#stack-key), and much more.
 
@@ -88,7 +96,7 @@ The [Summary](https://app.bugsplat.com/v2/summary) page shows a view of an appli
 
 You can group by other levels of the call stack as well to differentiate defects using [Crash Grouping](grouping-crashes.md).
 
-The **Summary** page allows for similar table navigation as the [Crashes](using-the-app.md#crashes) page. Users can search, manipulate column size, alter column visibility, and expand rows.
+The **Summary** page allows for similar table navigation as the [Crashes](using-the-app.md#crashes) page. Users can search, resize, reorder, and hide columns, and expand rows.
 
 ![](../../.gitbook/assets/summary-page.png)
 
@@ -100,4 +108,4 @@ The Summary page has a line chart at the top of the page which shows the top sta
 
 The **Crash Group** page shows a more in-depth view of all crashes found in a [stack key](../../education/bugsplat-terminology.md#stack-key) and allows users to explore individual crashes, leave comments for team members, create defects based on the crash group, and more.
 
-Companies that are using BugSplat's [Windows C++ SDK](../getting-started/integrations/desktop/cplusplus/) can create [Custom Support Responses](../production/setting-up-custom-support-responses.md) to alert their end-users to known issues identified with BugSplat. Support responses are a valuable tool for communicating with end-users about known fixes or pointing them toward specific helpful docs.
+Companies that are using BugSplat's [Windows C++ SDK](../../sdks/desktop/windows/) can create [Custom Support Responses](../production/setting-up-custom-support-responses.md) to alert their end-users to known issues identified with BugSplat. Support responses are a valuable tool for communicating with end-users about known fixes or pointing them toward specific helpful docs.
