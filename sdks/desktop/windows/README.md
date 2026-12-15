@@ -87,6 +87,8 @@ BugSplat g_BugSplat(BUGSPLAT_DATABASE, APPLICATION_NAME, APPLICATION_VERSION);
 bugsplat.exe symbols upload -b your-database -a your-app -v your-version -d "$(OutDir)\" -f "*.{pdb,exe,dll}"
 ```
 
+`$(OutDir)` ends with a backslash. The second backslash before the closing quote keeps Windows from reading `\"` as an escaped quote, so leave it in.
+
 `-f` defaults to `*.js.map`, so leave it out and nothing from a C++ build is uploaded.
 
 {% hint style="info" %}

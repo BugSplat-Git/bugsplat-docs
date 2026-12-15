@@ -97,6 +97,8 @@ In a Visual Studio post-build event, point `-d` at the output folder:
 bugsplat symbols upload -a MyApp -v 1.0.0 -d "$(OutDir)\" -f "*.{pdb,exe,dll}"
 ```
 
+`$(OutDir)` ends with a backslash. The second backslash before the closing quote keeps Windows from reading `\"` as an escaped quote, so leave it in.
+
 ### macOS and iOS
 
 Point `-d` at the build folder, `.app`, or `.xcarchive`, and search for `.dSYM` bundles. Each bundle uploads as one unit:
