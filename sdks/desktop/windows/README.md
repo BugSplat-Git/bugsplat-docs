@@ -81,10 +81,10 @@ BugSplat g_BugSplat(BUGSPLAT_DATABASE, APPLICATION_NAME, APPLICATION_VERSION);
 ```
 
 6. Modify your build settings so that symbol files are created for release builds. Set `C/C++ > General > Debug Information Format` to `Program Database /Zi`. Be sure to also set `Linker > Debugging > Generate Debug Info` to `Yes (/DEBUG)`.
-7. Configure a Post-Build step to upload your application's [symbol files](../../../introduction/development/working-with-symbol-files/). Your script should authenticate using OAuth Client Credentials. You can create credentials on the [Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page under the OAuth tab. Set them as `BUGSPLAT_CLIENT_ID` and `BUGSPLAT_CLIENT_SECRET` in the build environment so the secret stays out of your project file and off the command line. The SDK download includes the [BugSplat CLI](../../../introduction/development/working-with-symbol-files/upload-symbols-with-the-bugsplat-cli.md) as `Tools\bugsplat.exe`, and the samples' `Scripts\SymbolUpload.ps1` scripts show a complete post-build upload. Copy `bugsplat.exe` into your repository or build tools, or install the CLI from npm, and run:
+7. Configure a Post-Build step to upload your application's [symbol files](../../../introduction/development/working-with-symbol-files/). Your script should authenticate using OAuth Client Credentials. You can create credentials on the [Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page under the OAuth tab. Set them as `BUGSPLAT_CLIENT_ID` and `BUGSPLAT_CLIENT_SECRET` in the build environment so the secret stays out of your project file and off the command line. The SDK download includes the [BugSplat CLI](../../../introduction/development/working-with-symbol-files/upload-symbols-with-the-bugsplat-cli.md) as `Tools\bugsplat.exe`, and the samples' `Scripts\SymbolUpload.ps1` scripts show a complete post-build upload. Copy `bugsplat.exe` to a folder on your build machine's `PATH`, or install the CLI from npm, and run:
 
 ```batch
-bugsplat.exe symbols upload -b your-database -a your-app -v your-version -d "$(OutDir)\" -f "*.{pdb,exe,dll}"
+bugsplat symbols upload -b your-database -a your-app -v your-version -d "$(OutDir)\" -f "*.{pdb,exe,dll}"
 ```
 
 `$(OutDir)` ends with a backslash. The second backslash before the closing quote keeps Windows from reading `\"` as an escaped quote, so leave it in.
