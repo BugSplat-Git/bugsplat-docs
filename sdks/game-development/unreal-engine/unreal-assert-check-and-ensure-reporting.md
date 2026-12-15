@@ -6,11 +6,11 @@ This guide explains how to configure Unreal Engine's assertion system to send cr
 
 Unreal Engine has three types of assertions:
 
-| Type                                | Terminates App | Use Case                                             |
-| ----------------------------------- | -------------- | ---------------------------------------------------- |
-| `check` / `checkf` / `verify`       | Yes            | Fatal errors that should never happen                |
-| `ensure` / `ensureMsgf`             | No             | Non-fatal errors worth investigating                 |
-| `ensureAlways` / `ensureAlwaysMsgf` | No             | Non-fatal errors that should report every occurrence |
+| Type                                | Terminates App | Use Case                                              |
+| ----------------------------------- | -------------- | ----------------------------------------------------- |
+| `check` / `checkf` / `verify`       | Yes            | Fatal errors that should never happen                 |
+| `ensure` / `ensureMsgf`             | No             | Non-fatal errors worth investigating                  |
+| `ensureAlways` / `ensureAlwaysMsgf` | No             | Non-fatal errors that should fire on every occurrence |
 
 **Checks** always send crash reports when they fire (since they terminate the application). **Ensures** require additional configuration to send reports, which is the focus of this guide.
 
@@ -20,7 +20,9 @@ There are two layers that control ensure crash reporting: **compile-time** and *
 
 Compile-time: In Debug and Development builds, ensures are always compiled in (`DO_ENSURE=1`). In Test and Shipping builds, ensures are compiled out by default. They just evaluate the expression and return the result with no logging or reporting. To keep ensures active in Shipping, set `bUseChecksInShipping = true` in your `*.Target.cs` file (this also enables `USE_ENSURES_IN_SHIPPING` since it follows the check setting by default).
 
-Runtime: Once ensures are compiled in, the CVar `core.EnsuresAreErrors` (default `1`) controls whether they actually send crash reports. When set to `1`, ensure failures log as errors and submit reports; when set to `0`, they log as warnings only and skip reporting entirely. You can set this via INI (`[SystemSettings]` section) or console command. There's also `core.EnsureAlwaysEnabled` (default `true`) which controls whether `ensureAlways` fires every time or just once per callsite like regular `ensure`. Finally, the `-nocrashreports` command-line flag disables all report submission regardless of other settings.
+Runtime: Once ensures are compiled in, the CVar `core.EnsuresAreErrors` (default `1`) controls whether they actually send crash reports. When set to `1`, ensure failures log as errors and submit reports; when set to `0`, they log as warnings only and skip reporting entirely. You can set this via INI (`[SystemSettings]` section) or console command. There's also `core.EnsureAlwaysEnabled` (default `true`) which controls whether `ensureAlways` fires every time or just once per callsite like regular `ensure`. Finally, the `-nocrashreports` command-line flag stops ensure reports regardless of other settings. Crashes and failed checks are still reported.
+
+Unreal also limits ensure reports on its own. On Windows, macOS, and Linux, it sends them through `CrashReportClient`. It sends no ensure report while a debugger is attached. It considers only the first four ensure failures it handles in each session, skips any of those whose message and call stack match one it already sent, and sends nothing for later ensures.
 
 In short: For ensures to send crash reports to BugSplat, you need `DO_ENSURE=1` (automatic in Dev builds, requires `bUseChecksInShipping` in Shipping) AND `core.EnsuresAreErrors=1` (the default) AND no `-nocrashreports` flag.
 
@@ -56,6 +58,8 @@ public class MyGameTarget : TargetRules
 
 This sets `USE_CHECKS_IN_SHIPPING=1` and `USE_ENSURES_IN_SHIPPING=1`, keeping assertion macros active in packaged builds.
 
+`bUseChecksInShipping` needs a unique build environment, so it works with an engine built from source. With an installed engine from the Epic Games Launcher, UnrealBuildTool rejects the target because it shares the engine's precompiled build environment.
+
 ## INI Configuration Reference
 
 ### DefaultEngine.ini
@@ -66,14 +70,15 @@ This sets `USE_CHECKS_IN_SHIPPING=1` and `USE_ENSURES_IN_SHIPPING=1`, keeping as
 DataRouterUrl="https://{database}.bugsplat.com/post/ue4/{appName}/{appVersion}"
 CrashReportClientVersion=1.0
 
-; Auto-send crashes without showing UI (recommended for packaged games)
+; Send crash reports without asking the user first (recommended for packaged games).
+; CrashReportClient still shows a short notice. bAgreeToCrashUpload is read on Linux.
 bImplicitSend=true
 bAgreeToCrashUpload=true
 
 ; Include log file in crash reports
 bSendLogFile=true
 
-; Whether to create minidumps for ensures (default: true)
+; Whether to create minidumps for ensures on Windows (default: true)
 Ensure.RecordDump=true
 
 [Core.System]
@@ -89,9 +94,14 @@ core.EnsuresAreErrors=1
 ; Whether ensureAlways fires every time (true) or once per callsite (false)
 ; Default: true
 core.EnsureAlwaysEnabled=true
+```
 
+### CrashReportClient HTTP timeouts
+
+`CrashReportClient` uploads the report, and it reads its `[HTTP]` settings from its own configuration, not from your project's `DefaultEngine.ini`. To increase the timeouts for large uploads, add this to `Engine/Programs/CrashReportClient/Config/DefaultEngine.ini` in the engine that packages your game:
+
+```ini
 [HTTP]
-; Increase timeouts for large crash uploads
 HttpConnectionTimeout=90
 HttpActivityTimeout=90
 HttpTotalTimeout=90
@@ -124,11 +134,11 @@ core.EnsureAlwaysEnabled=false
 
 ## Command-Line Options
 
-| Flag                     | Effect                                                         |
-| ------------------------ | -------------------------------------------------------------- |
-| `-nocrashreports`        | Disables all crash report submission                           |
-| `-handleensurepercent=N` | Override HandleEnsurePercent (e.g., `-handleensurepercent=50`) |
-| `-CrashReporter`         | Include crash reporter when packaging (required for reports)   |
+| Flag                     | Effect                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------- |
+| `-nocrashreports`        | Stops ensure reports; crashes and failed checks still report                                       |
+| `-handleensurepercent=N` | Sets the ensure percentage when `HandleEnsurePercent` is not in the config (the config value wins) |
+| `-CrashReporter`         | BuildCookRun option that includes `CrashReportClient` in the packaged build (required for reports) |
 
 ## Quick Reference: What Gets Reported?
 
@@ -175,6 +185,8 @@ ensure(false && "BugSplat test ensure");
 * Check that `core.EnsuresAreErrors` is not set to `0`
 * Confirm `-nocrashreports` is not on the command line
 * Ensure `DataRouterUrl` is correctly configured
+* Run without a debugger attached; Unreal sends no ensure report while one is attached
+* Remember that Unreal considers only the first four ensure failures it handles in each session
 
 </details>
 
@@ -192,7 +204,7 @@ ensure(false && "BugSplat test ensure");
 
 <summary>Reports timing out</summary>
 
-* Increase HTTP timeouts in `[HTTP]` section
+* Increase the HTTP timeouts in the `[HTTP]` section of `CrashReportClient`'s configuration (see [CrashReportClient HTTP timeouts](#crashreportclient-http-timeouts))
 * Check network connectivity to BugSplat servers
 
 </details>
