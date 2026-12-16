@@ -6,9 +6,9 @@ description: >-
 
 # MCP Tools
 
-BugSplat's [MCP server](README.md) has twelve tools. Seven read crash data, one asks BugSplat to process a crash report again, three file defects in your connected issue tracker, and one sets a crash group's status. Your assistant picks a tool and fills in its arguments from your question, so you rarely type these yourself. This page shows what each tool can answer and how to check the arguments your assistant chose.
+BugSplat's [MCP server](README.md) has thirteen tools. Seven read crash data, one creates a database, one asks BugSplat to process a crash report again, three file defects in your connected issue tracker, and one sets a crash group's status. Your assistant picks a tool and fills in its arguments from your question, so you rarely type these yourself. This page shows what each tool can answer and how to check the arguments your assistant chose.
 
-Every tool except `list-databases` takes a `database` argument. Leave it out and the tool reads your default database. Every tool also takes a `format` argument, described under [Output format](#output-format).
+Every tool except `list-databases` and `create-database` takes a `database` argument. Leave it out and the tool reads your default database. Every tool also takes a `format` argument, described under [Output format](#output-format).
 
 ## Example questions
 
@@ -57,6 +57,17 @@ Lists the databases you can open, in alphabetical order. Each line shows the com
 | -------- | ---- | ----------- |
 | name | string | Text the database name contains (not case-sensitive) |
 | company | string | Text the company name contains (not case-sensitive) |
+
+## create-database
+
+Creates a database, as the **Databases** page does. The new database joins the company of the `from` database and copies its users and settings, so you need full access to `from`. Leave `from` out and your default database is used. If your access to that database is restricted, the tool refuses; pass `from` with a database you have full access to.
+
+BugSplat changes the name you ask for: characters other than letters, digits, and hyphens become hyphens. The result gives the final name; pass it as `database` to the other tools.
+
+| Argument | Type | Description |
+| -------- | ---- | ----------- |
+| database<mark style="color:red;">\*</mark> | string | Name for the new database, at least 3 characters |
+| from | string | Database to copy users, settings, and company from. Defaults to your default database. |
 
 ## list-reports
 
