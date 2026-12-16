@@ -81,12 +81,18 @@ bugsplat groups list -b fred
 
 `bugsplat databases list` lists the databases you can open and marks your default database. The commands that work with crash data (`reports`, `groups`, `versions`, `defects`, `symbols list`, and `tool call`) use your default database when you don't name one. `bugsplat symbols upload` and `bugsplat symbols delete` change one database's symbol files, so name the database for them. `bugsplat feedback create` and `bugsplat reports upload` don't use your default database, so name the database for them as well.
 
+`bugsplat databases create <name>` creates a database. `--from <database>` copies the settings of a database you can open, and the new database joins that database's company. Without `--from`, the CLI uses the database you named with `--database` or `BUGSPLAT_DATABASE`, if any. BugSplat removes characters a database name can't have, including underscores, so the CLI prints the name it used. Sign in with `bugsplat login` first: a Client ID and Client Secret can't create databases.
+
+```bash
+bugsplat databases create barney --from fred
+```
+
 ## Commands
 
 | Command | What it does |
 | --- | --- |
 | `bugsplat login`, `logout`, `whoami` | Sign in through your browser, sign out, and show who is signed in |
-| `bugsplat databases list` | List the databases you can open |
+| `bugsplat databases list`, `databases create <name>` | List the databases you can open, or create one |
 | `bugsplat reports list`, `reports get <id>`, `reports reprocess <id>` | List crash reports, show one, or ask BugSplat to process one again |
 | `bugsplat groups list`, `groups get <id>`, `groups set-status <id> <status>` | List crash groups, show one, or change its status |
 | `bugsplat versions list` | List application versions |
@@ -103,7 +109,7 @@ bugsplat groups list -b fred
 
 ## Crash data
 
-The `databases`, `reports`, `groups`, `versions`, `defects`, and `symbols list` commands call the tools of BugSplat's hosted [MCP server](mcp-server/), so `bugsplat groups list` returns what a coding agent gets from the `list-groups` tool. The options are the tool's arguments, written with hyphens: the `stackKeyId` argument is `--stack-key-id`. `bugsplat reports upload` is the exception: it [posts a report](#post-reports) and calls no tool.
+The `databases`, `reports`, `groups`, `versions`, `defects`, and `symbols list` commands call the tools of BugSplat's hosted [MCP server](mcp-server/), so `bugsplat groups list` returns what a coding agent gets from the `list-groups` tool. The options are the tool's arguments, written with hyphens: the `stackKeyId` argument is `--stack-key-id`. `bugsplat reports upload`, which [posts a report](#post-reports), and `bugsplat databases create` are the exceptions: they call no tool.
 
 This command lists the crash groups in MyGame 2.1 that affected five or more users since November 1, with the most affected users first:
 
