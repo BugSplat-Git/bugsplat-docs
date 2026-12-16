@@ -344,7 +344,7 @@ If everything is configured correctly, you should see something that resembles t
 
 ### 💬 User Feedback
 
-In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, grouped by title.
+In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, and reports with the same group are listed together as one crash group.
 
 The BugSplat Unreal plugin provides two ways to collect user feedback:
 
@@ -357,11 +357,11 @@ The plugin includes a ready-to-use feedback dialog. To add it to your game:
 3. In the button's **Events** section, click the **+** next to **On Clicked**.
 4. In the Event Graph, search for **Show Feedback Dialog** (under the BugSplat category) and connect it to the On Clicked event.
 
-The dialog includes a subject field, optional description, and an "Include application logs" checkbox that attaches the Unreal Engine log file. Crash context attributes (engine version, platform, CPU, GPU, memory, OS) are included automatically with every submission.
+The dialog includes a **Group** field for the category the feedback is filed under (such as `Bug`, `Friction`, or `UX (Menus)`), an optional description, and an "Include application logs" checkbox that attaches the Unreal Engine log file. Crash context attributes (engine version, platform, CPU, GPU, memory, OS) are included automatically with every submission.
 
 #### Custom Feedback UI
 
-If you'd prefer to build your own feedback UI, call `UBugSplatFeedback::PostFeedback` directly. It reads Database, Application, and Version from your plugin settings and handles the HTTP submission, crash context attributes, and file attachments.
+If you'd prefer to build your own feedback UI, call `UBugSplatFeedback::PostFeedback` directly. It reads Database, Application, and Version from your plugin settings and handles the HTTP submission, crash context attributes, and file attachments. The first argument is the group: the category the feedback is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. Put the specifics of one report in the description.
 
 #### C++
 
@@ -370,13 +370,13 @@ If you'd prefer to build your own feedback UI, call `UBugSplatFeedback::PostFeed
 
 // Simple feedback
 UBugSplatFeedback::PostFeedback(
-    TEXT("Login button broken"),           // Title (required)
-    TEXT("Nothing happens when I tap it"), // Description
-    TArray<FString>(),                     // Attachments
-    TEXT(""),                              // User
-    TEXT(""),                              // Email
-    TEXT(""),                              // AppKey
-    TMap<FString, FString>()               // CustomAttributes
+    TEXT("Bug"),                                         // Group (required)
+    TEXT("Nothing happens when I tap the login button"), // Description
+    TArray<FString>(),                                   // Attachments
+    TEXT(""),                                            // User
+    TEXT(""),                                            // Email
+    TEXT(""),                                            // AppKey
+    TMap<FString, FString>()                             // CustomAttributes
 );
 ```
 
@@ -394,8 +394,8 @@ CustomAttributes.Add(TEXT("Level"), TEXT("Tutorial_03"));
 CustomAttributes.Add(TEXT("PlaytimeMinutes"), TEXT("42"));
 
 UBugSplatFeedback::PostFeedback(
-    TEXT("Login button broken"),        // Title (required)
-    TEXT("Nothing happens when I tap"), // Description
+    TEXT("Bug"),                        // Group (required)
+    TEXT("The login button is broken"), // Description
     Attachments,                        // File paths
     TEXT("Jane"),                        // User
     TEXT("jane@example.com"),           // Email
@@ -408,7 +408,7 @@ The full `PostFeedback` signature:
 
 | Parameter          | Required | Description                                           |
 | ------------------ | -------- | ----------------------------------------------------- |
-| `Title`            | Yes      | Brief summary of the feedback (becomes the stack key) |
+| `Group`            | Yes      | Category the feedback is filed under, such as `Bug`   |
 | `Description`      | No       | Additional details                                    |
 | `Attachments`      | No       | Array of absolute file paths to attach                |
 | `User`             | No       | Username of the person submitting                     |
@@ -422,7 +422,7 @@ For C++ callers that need to handle success or failure (e.g., to update your own
 
 ```cpp
 UBugSplatFeedback::PostFeedbackWithCallback(
-    TEXT("My title"), TEXT("Details"), Attachments,
+    TEXT("Bug"), TEXT("Details"), Attachments,
     TEXT(""), TEXT(""), TEXT(""), TMap<FString, FString>(),
     FBugSplatFeedbackComplete::CreateLambda([](bool bSuccess, int32 HttpStatusCode)
     {

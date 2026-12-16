@@ -154,14 +154,16 @@ The `fallback` prop accepts a React node or a render function:
 
 #### User Feedback
 
-In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, grouped by title. This works on all platforms: iOS, Android, and Web.
+In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, and reports with the same group are listed together as one crash group. User feedback works on all platforms: iOS, Android, and Web.
+
+The first argument to `postFeedback` is the group: the category the report is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. A group can also be narrower, such as `UX (Menus)`. Put the specifics of one report in `description`.
 
 Submit feedback imperatively from anywhere after `init()`:
 
 ```typescript
 import { postFeedback } from '@bugsplat/expo';
 
-const result = await postFeedback('Login button broken', {
+const result = await postFeedback('Bug', {
   description: 'Nothing happens when I tap sign in',
 });
 console.log(result.success ? `Feedback #${result.crashId} posted` : result.error);
@@ -169,7 +171,7 @@ console.log(result.success ? `Feedback #${result.crashId} posted` : result.error
 
 **Options:**
 
-* `description?: string`: Longer body of the feedback
+* `description?: string`: The specifics of this report
 * `user?: string`: Override default user name
 * `email?: string`: Override default user email
 * `appKey?: string`: Override default app key
@@ -187,7 +189,7 @@ function FeedbackForm() {
       title={loading ? 'Sending…' : 'Send feedback'}
       disabled={loading}
       onPress={() =>
-        postFeedback('Login button broken', {
+        postFeedback('Bug', {
           description: 'Nothing happens when I tap sign in',
         })
       }

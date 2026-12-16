@@ -280,16 +280,16 @@ void ClearAttachments();
 #### PostFeedback
 
 ```cpp
-bool PostFeedback(const wchar_t* title,
+bool PostFeedback(const wchar_t* group,
                   const wchar_t* description = L"",
                   const std::vector<const wchar_t*>& attachments = {});
 ```
 
-**Description:** Posts non-crashing user feedback such as bug reports or feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, grouped by title.
+**Description:** Posts non-crashing user feedback such as bug reports or feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, and reports with the same group are listed together as one crash group.
 
 **Parameters:**
 
-* `title` - Feedback title, used as the stack key for grouping
+* `group` - The category the report is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. Put the specifics of one report in `description`
 * `description` - Optional description of the feedback (default: empty string)
 * `attachments` - Optional list of file paths to include with the feedback (default: empty)
 
@@ -306,7 +306,7 @@ struct FeedbackResult {
     std::wstring infoUrl;
 };
 
-FeedbackResult PostFeedbackWithResult(const wchar_t* title,
+FeedbackResult PostFeedbackWithResult(const wchar_t* group,
                                       const wchar_t* description = L"",
                                       const std::vector<const wchar_t*>& attachments = {});
 ```
@@ -317,7 +317,7 @@ The call waits until the upload finishes, so call it from a background thread ra
 
 **Parameters:**
 
-* `title` - Feedback title, used as the stack key for grouping
+* `group` - The category the report is filed under, as for `PostFeedback`
 * `description` - Optional description of the feedback (default: empty string)
 * `attachments` - Optional list of file paths to include with this feedback only (default: empty)
 
@@ -581,17 +581,17 @@ The remaining functions forward to the equivalent `BugSplat` class methods docum
 #### BugSplat\_PostFeedback
 
 ```c
-int BugSplat_PostFeedback(const wchar_t* title,
+int BugSplat_PostFeedback(const wchar_t* group,
                           const wchar_t* description,
                           const wchar_t* const* attachments,
                           int attachmentCount);
 ```
 
-**Description:** Posts non-crashing user feedback such as a bug report or feature request. The title is used as the stack key for grouping feedback in the dashboard.
+**Description:** Posts non-crashing user feedback such as a bug report or feature request. Feedback with the same group is listed together as one crash group.
 
 **Parameters:**
 
-* `title` - Feedback title (also the grouping key)
+* `group` - The category the report is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. Put the specifics of one report in `description`
 * `description` - Optional description; may be `NULL` (treated as empty)
 * `attachments` - Optional array of file paths, or `NULL` for none. These are included only in this feedback upload and do not affect attachments added via `BugSplat_AddAttachment`
 * `attachmentCount` - Number of entries in `attachments` (0 if none)
@@ -603,7 +603,7 @@ int BugSplat_PostFeedback(const wchar_t* title,
 #### BugSplat\_PostFeedbackWithResult
 
 ```c
-int BugSplat_PostFeedbackWithResult(const wchar_t* title,
+int BugSplat_PostFeedbackWithResult(const wchar_t* group,
                                     const wchar_t* description,
                                     const wchar_t* const* attachments,
                                     int attachmentCount,
@@ -616,12 +616,12 @@ int BugSplat_PostFeedbackWithResult(const wchar_t* title,
 
 **Parameters:**
 
-* `title`, `description`, `attachments`, `attachmentCount` - As for `BugSplat_PostFeedback`
+* `group`, `description`, `attachments`, `attachmentCount` - As for `BugSplat_PostFeedback`
 * `outCrashId` - Receives the BugSplat report id. May be `NULL` if you don't need it.
 * `outInfoUrl` - Buffer that receives the URL BugSplat returned for the report, or `NULL` to skip it. The URL is truncated if it doesn't fit and is always null-terminated.
 * `outInfoUrlChars` - Capacity of `outInfoUrl` in wide characters, including the null terminator, or `0` to skip it
 
-**Returns:** `1` on success, `0` on failure, before `BugSplat_Init`, or if `title` is `NULL`. On failure, `*outCrashId` is set to `0` when `outCrashId` is non-`NULL`, and `outInfoUrl[0]` is set to the null terminator when `outInfoUrl` is non-`NULL` and `outInfoUrlChars` is greater than `0`.
+**Returns:** `1` on success, `0` on failure, before `BugSplat_Init`, or if `group` is `NULL`. On failure, `*outCrashId` is set to `0` when `outCrashId` is non-`NULL`, and `outInfoUrl[0]` is set to the null terminator when `outInfoUrl` is non-`NULL` and `outInfoUrlChars` is greater than `0`.
 
 **Note:** The C++ `BugSplat::PostFeedbackWithResult` returns a `FeedbackResult` that holds a `std::wstring`, which cannot cross the DLL boundary, so this entry point writes the URL into a buffer you supply. Added in version 8.0.0.
 

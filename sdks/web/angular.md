@@ -230,7 +230,9 @@ bootstrapApplication(AppComponent, {
 
 ### 💬 User Feedback
 
-In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, grouped by title.
+In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, and reports with the same group are listed together as one crash group.
+
+The first argument to `postFeedback` is the group: the category the report is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. A group can also be narrower, such as `UX (Menus)`. Put the specifics of one report in `description`.
 
 Inject the `BugSplat` service and call `postFeedback`:
 
@@ -243,8 +245,8 @@ export class FeedbackComponent {
   constructor(private bugsplat: BugSplat) {}
 
   async submitFeedback() {
-    await this.bugsplat.postFeedback('Login button broken', {
-      description: 'Nothing happens when I tap it',
+    await this.bugsplat.postFeedback('Bug', {
+      description: 'Nothing happens when I tap the login button',
       email: 'jane@example.com',
     });
   }
@@ -255,7 +257,7 @@ You can also attach files such as screenshots:
 
 ```typescript
 async submitWithScreenshot(file: File) {
-  await this.bugsplat.postFeedback('UI rendering issue', {
+  await this.bugsplat.postFeedback('UX (Menus)', {
     description: 'The sidebar overlaps the main content.',
     attachments: [
       { filename: file.name, data: file },

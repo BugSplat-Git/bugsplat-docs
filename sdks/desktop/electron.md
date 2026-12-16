@@ -107,8 +107,10 @@ bugsplat.setEmail(email);             // The email of your user
 bugsplat.setDescription(description); // A description that can be overridden at post time
 bugsplat.setAttribute(key, value);    // Searchable key/value attributes
 bugsplat.post(error, options);        // Posts an arbitrary Error object; resolves { error, response, original }
-bugsplat.postFeedback(title, options); // Posts user feedback
+bugsplat.postFeedback(group, options); // Posts user feedback
 ```
+
+The first argument to `postFeedback` is the group: the category the report is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. Put the specifics of one report in `options.description`.
 
 ### Error chains
 

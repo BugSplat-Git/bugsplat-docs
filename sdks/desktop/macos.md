@@ -315,11 +315,13 @@ Bitcode was introduced by Apple to allow apps sent to the App Store to be recomp
 
 ### 💬 User Feedback
 
-In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, grouped by title.
+In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, and reports with the same group are listed together as one crash group.
+
+The first argument to `postFeedback` is the group: the category the report is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. A group can also be narrower, such as `UX (Menus)`. Put the specifics of one report in the description. In Swift, the label is `group:`, and the earlier `title:` label still compiles but is deprecated.
 
 ```objectivec
-[[BugSplat shared] postFeedback:@"Login button broken"
-                    description:@"Nothing happens when I tap it"
+[[BugSplat shared] postFeedback:@"Bug"
+                    description:@"Nothing happens when I tap the login button"
                        userName:@"Jane"
                       userEmail:@"jane@example.com"
                          appKey:@"pro-tier"
@@ -339,8 +341,8 @@ To include file attachments such as screenshots:
 BugSplatAttachment *screenshot = [[BugSplatAttachment alloc] initWithFilename:@"screenshot.png"
                                                               attachmentData:imageData
                                                                  contentType:@"image/png"];
-[[BugSplat shared] postFeedback:@"Login button broken"
-                    description:@"Nothing happens when I tap it"
+[[BugSplat shared] postFeedback:@"Bug"
+                    description:@"Nothing happens when I tap the login button"
                        userName:@"Jane"
                       userEmail:@"jane@example.com"
                          appKey:nil
