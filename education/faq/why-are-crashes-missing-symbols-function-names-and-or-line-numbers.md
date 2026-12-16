@@ -54,20 +54,25 @@ The [BugSplat CLI](../../introduction/development/working-with-symbol-files/uplo
 
 For Windows games running under Proton (Steam Deck, Steam Play), see [How do I get symbols for Proton / Wine frames?](proton-symbol-server.md)
 
-### Tools
+### Check GUIDs on Your Computer
 
-To check the GUIDs of symbol files on your local system, run `bugsplat symbols info` from the [BugSplat CLI](../../introduction/development/web-services/bugsplat-cli.md#inspect-local-files). It reads PE, PDB, ELF, Mach-O, and Breakpad `.sym` files and `.dSYM` bundles:
+Use the [BugSplat CLI](../../introduction/development/web-services/bugsplat-cli.md#inspect-local-files) to check whether a local symbol file matches a crash. `bugsplat symbols info` prints the GUID of a file as its debug id. The same command works for Windows `.pdb`, `.exe`, and `.dll` files, macOS and iOS `.dSYM` bundles, Linux and Android ELF files, and Breakpad `.sym` files:
 
 ```bash
 bugsplat symbols info build/Release/MyApp.pdb
 ```
 
-`bugsplat symbols find --debug-id <GUID> --path <folder>` searches folders for the file with a given GUID. We also offer these single-purpose tools:
+```
+build/Release/MyApp.pdb
+  module    MyApp.pdb
+  debug id  B60B580592334258BBB3B8CD5BA7B2BF2
+  kind      PDB
+```
 
-{% embed url="https://github.com/BugSplat-Git/pdb-guid" %}
+If you have the GUID from a crash and need to find the matching file, search your build folders for it:
 
-{% embed url="https://github.com/BugSplat-Git/macho-uuid" %}
+```bash
+bugsplat symbols find --debug-id B60B580592334258BBB3B8CD5BA7B2BF2 --path ./build
+```
 
-{% embed url="https://github.com/BugSplat-Git/elfy" %}
-
-Additionally, several other tools can be used to get GUIDs from symbol files. For Windows, you can use [dumpbin](https://learn.microsoft.com/en-us/cpp/build/reference/dumpbin-reference?view=msvc-170) and [symchk](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/symchk-command-line-options). On macOS, [dwarfdump](https://llvm.org/docs/CommandGuide/llvm-dwarfdump.html) will report the symbol's GUID. For Crashpad, the GUID can be found on the first line of each `.sym` file.
+Neither command uploads anything or needs you to sign in.
