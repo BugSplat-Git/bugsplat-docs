@@ -155,7 +155,7 @@ Install the CLI from npm in one step and upload in the next. Store the database,
   run: bugsplat symbols upload -a MyApp -v 1.0.0 -d build/Release -f "**/*.{pdb,exe,dll}"
 ```
 
-To keep builds repeatable, install a specific version, for example `npm install -g @bugsplat/cli@0.4.0`. Other CI systems use the same two commands with their own way of setting secrets as environment variables.
+To keep builds repeatable, install a specific version, for example `npm install -g @bugsplat/cli@0.5.0`. Other CI systems use the same two commands with their own way of setting secrets as environment variables.
 
 {% hint style="info" %}
 On Linux, `bugsplat` verifies HTTPS connections with the CA certificates installed on the system. A minimal container image, such as `node:22-slim`, has none, so install the image's `ca-certificates` package first.
