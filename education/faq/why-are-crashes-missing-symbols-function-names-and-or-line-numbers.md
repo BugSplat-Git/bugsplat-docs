@@ -56,7 +56,7 @@ For Windows games running under Proton (Steam Deck, Steam Play), see [How do I g
 
 ### Check GUIDs on Your Computer
 
-Use the [BugSplat CLI](../../introduction/development/web-services/bugsplat-cli.md#inspect-local-files) to check whether a local symbol file matches a crash. `bugsplat symbols info` prints the GUID of a file as its debug id. The same command works for Windows `.pdb`, `.exe`, and `.dll` files, macOS and iOS `.dSYM` bundles, Linux and Android ELF files, and Breakpad `.sym` files:
+Use the [BugSplat CLI](../../introduction/development/web-services/bugsplat-cli.md#inspect-local-files) to check whether a local symbol file matches a crash. `bugsplat symbols info` prints the GUID of a file as its debug id. The same command works for Windows `.pdb` files, macOS and iOS `.dSYM` bundles, Linux and Android ELF files, and Breakpad `.sym` files:
 
 ```bash
 bugsplat symbols info build/Release/MyApp.pdb
@@ -68,6 +68,8 @@ build/Release/MyApp.pdb
   debug id  B60B580592334258BBB3B8CD5BA7B2BF2
   kind      PDB
 ```
+
+On Windows, check the `.pdb`. An `.exe` or `.dll` has its own id, which is different from the GUID of its `.pdb`.
 
 If you have the GUID from a crash and need to find the matching file, search your build folders for it:
 
