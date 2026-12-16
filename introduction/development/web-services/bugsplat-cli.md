@@ -337,7 +337,7 @@ With `--json`, both commands print one object. The `bugsplat feedback create` co
       "database": "fred",
       "appName": "my-agent",
       "appVersion": "1.4.0",
-      "title": "Bug",
+      "group": "Bug",
       "description": "Checkout times out when the cart holds more than 99 items.",
       "user": "build-bot",
       "attributes": "{\"runner\":\"linux-arm64\"}"
