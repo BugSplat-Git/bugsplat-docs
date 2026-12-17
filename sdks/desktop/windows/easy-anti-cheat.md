@@ -57,7 +57,7 @@ var bugsplat = new BugSplat("my_database", "MyGame", "1.0.0");
 {% endtab %}
 {% endtabs %}
 
-Pass the new file name. If you ship BugSplat's files in a folder of their own, pass the path to the renamed monitor instead; see [Shipping the Runtime Files in Another Folder](README.md#shipping-the-runtime-files-in-another-folder). The call returns false, and changes nothing, if the path is invalid or the monitor has already started.
+Pass the new file name. If BugSplat's files are in a folder of their own, pass a path that ends in the new name instead, such as `BugSplat\CrashReportBugSplat.exe`; see [Shipping the Runtime Files in Another Folder](README.md#shipping-the-runtime-files-in-another-folder). The call returns false, and changes nothing, if the path is invalid or the monitor has already started.
 
 `SetMonitorExeName` (`BugSplat_SetMonitorExeName` in C) is a deprecated alias for `SetMonitorPath`.
 
