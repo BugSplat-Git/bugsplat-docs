@@ -248,7 +248,7 @@ showSignInForm();
 await bugsplat.resumeReplay();
 ```
 
-Electron's `crashReporter` can't attach files to a minidump, so with replay or breadcrumbs on, `@bugsplat/electron` uploads minidumps itself. Renderer, GPU and utility process crashes are sent right away with the screenshots. A main-process crash is sent the next time the app starts. If the app is never opened again, that crash is never reported. With both off, the default, Crashpad uploads every native crash itself, right away. The [README](https://github.com/BugSplat-Git/bugsplat-electron#replay-experimental) lists every option and which reports carry the screenshots.
+Electron's `crashReporter` can't attach files to a minidump, so with replay or breadcrumbs on, `@bugsplat/electron` uploads minidumps itself. Renderer, GPU and utility process crashes are sent right away, with the screenshots when replay is on and the breadcrumbs when breadcrumbs are on. A main-process crash is sent the next time the app starts. If the app is never opened again, that crash is never reported. With both off, the default, Crashpad uploads every native crash itself, right away. The [README](https://github.com/BugSplat-Git/bugsplat-electron#replay-experimental) lists every option and which reports carry the screenshots.
 
 ## Breadcrumbs (experimental) 🍞 <a href="#breadcrumbs" id="breadcrumbs"></a>
 
