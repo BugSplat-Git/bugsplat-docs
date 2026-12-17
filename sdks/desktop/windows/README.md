@@ -167,7 +167,7 @@ Your installer still has to ship the runtime files, register `BugSplatWer.dll` a
 
 ### Shipping the Runtime Files in Another Folder 📂
 
-From 9.10.0, BugSplat starts `BugSplatMonitor.exe` from its own folder: the folder of `BugSplat.dll`, or of the module the static library is linked into. If the monitor isn't there, it uses the executable's folder, as earlier releases always did. So an Office add-in or another host's plugin that ships the contents of `bin` beside itself needs no setup. Neither do 32-bit and 64-bit programs sharing a folder, when each loads `BugSplat.dll` from a platform folder of its own, such as `x86\` and `x64\`.
+BugSplat starts `BugSplatMonitor.exe` from its own folder: the folder of `BugSplat.dll`, or of the module the static library is linked into. If the monitor isn't there, it uses the executable's folder. So an Office add-in or another host's plugin that ships the contents of `bin` beside itself needs no setup. Neither do 32-bit and 64-bit programs sharing a folder, when each loads `BugSplat.dll` from a platform folder of its own, such as `x86\` and `x64\`.
 
 When 32-bit and 64-bit modules in one folder link the static library, BugSplat's own folder is that shared folder, so tell BugSplat which platform folder holds the monitor with `SetMonitorPath` before you create it:
 
@@ -218,7 +218,7 @@ If crash reports arrive but no dialog ever appears, `BugSplatReporter.exe` is al
 None of these problems shows an error in your application. Check them in this order:
 
 * **A debugger is attached.** The debugger handles the exception before BugSplat does. Run the application without debugging (Ctrl+F5 in Visual Studio) when you test.
-* **The runtime files aren't where BugSplat looks for them.** `BugSplatMonitor.exe` has to be in the same folder as your application, or from 9.10.0 in the folder of `BugSplat.dll` or of the module that links the static library, or at the path you passed to [`SetMonitorPath`](#shipping-the-runtime-files-in-another-folder). `BugSplatReporter.exe` and `BugSplatWer.dll` go beside it.
+* **The runtime files aren't where BugSplat looks for them.** `BugSplatMonitor.exe` has to be in BugSplat's own folder (the folder of `BugSplat.dll`, or of the module that links the static library), in your application's folder, or at the path you passed to [`SetMonitorPath`](#shipping-the-runtime-files-in-another-folder). `BugSplatReporter.exe` and `BugSplatWer.dll` go beside it.
 * **The Visual C++ runtime is missing** on the machine that crashed. See the warning under step 3.
 * **The upload failed.** The monitor keeps the report in `%TEMP%\BugSplat\<appName>-<appVersion>\<guid>\` and tries again the next time your application starts, up to three times. `BugSplat.log` in that folder says why the upload failed.
 * **Only some crashes arrive.** Stack buffer overruns, heap corruption and other fail-fast crashes skip the unhandled exception filter, so BugSplat reports them only when `BugSplatWer.dll` is registered. `IsWerEnabled()` (`BugSplat_IsWerEnabled()` in C) returns `false` until it is; see [Registry Changes](bugsplat-for-windows-upgrade-guide.md#registry-changes).

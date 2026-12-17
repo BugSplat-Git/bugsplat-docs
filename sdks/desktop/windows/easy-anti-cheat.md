@@ -59,7 +59,7 @@ var bugsplat = new BugSplat("my_database", "MyGame", "1.0.0");
 
 Pass the new file name. If you ship BugSplat's files in a folder of their own, pass the path to the renamed monitor instead; see [Shipping the Runtime Files in Another Folder](README.md#shipping-the-runtime-files-in-another-folder). The call returns false, and changes nothing, if the path is invalid or the monitor has already started.
 
-`SetMonitorPath` was added in 9.10.0. Earlier releases have `SetMonitorExeName` (`BugSplat_SetMonitorExeName` in C), which takes a file name only. It still works in 9.10.0 but is deprecated.
+`SetMonitorExeName` (`BugSplat_SetMonitorExeName` in C) is a deprecated alias for `SetMonitorPath`.
 
 ### 3. Sign the game folder last
 
