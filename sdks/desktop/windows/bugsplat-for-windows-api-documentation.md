@@ -34,6 +34,22 @@ BugSplat(const wchar_t* database,
 
 ### Configuration Methods
 
+#### SetMonitorPath
+
+```cpp
+static bool SetMonitorPath(const wchar_t* path);
+```
+
+**Description:** Sets the monitor BugSplat starts, `BugSplatMonitor.exe` by default (9.10.0 and later). Call it before creating the first `BugSplat` instance, which starts the monitor. By default BugSplat looks for the monitor in its own folder, the folder of `BugSplat.dll` or of the module the static library is linked into, then in the executable's folder. Use this to give the monitor another file name, as [Easy Anti-Cheat](easy-anti-cheat.md) requires, or to point to a folder of its own, as in [Shipping the runtime files in another folder](README.md#shipping-the-runtime-files-in-another-folder). `BugSplatReporter.exe`, the `BugSplatTheme` folder and `BugSplatWer.dll` must be in the same folder as the monitor.
+
+**Parameters:**
+
+* `path` - A file name, a relative path or an absolute path. A relative path is looked up the same way as the default: from BugSplat's own folder, then from the executable's folder. `.exe` is added if it's missing. Pass `nullptr` or an empty string to restore the default. On Xbox, pass a file name only.
+
+**Returns:** `false`, changing nothing, if the path is invalid or too long, or the monitor has already started. Paths that depend on the current drive or directory, such as `C:Monitor.exe` or `\Folder\Monitor.exe`, and `\\?\` paths are invalid.
+
+`SetMonitorExeName`, the name used before 9.10.0, still works and does the same, but is deprecated: calling it raises warning C4996.
+
 #### SetQuietMode
 
 ```cpp
@@ -532,6 +548,16 @@ int BugSplat_Init(const wchar_t* database, const wchar_t* appName, const wchar_t
 
 **Returns:** `1` on success, `0` if already initialized or if any argument is null.
 
+#### BugSplat\_SetMonitorPath
+
+```c
+int BugSplat_SetMonitorPath(const wchar_t* path);
+```
+
+**Description:** The C counterpart of [`SetMonitorPath`](#setmonitorpath). Call it before `BugSplat_Init`. `BugSplat_SetMonitorExeName` still works and does the same, but is deprecated.
+
+**Returns:** `1` on success. `0`, changing nothing, if the path is invalid or too long, or the monitor has already started.
+
 #### BugSplat\_IsInitialized
 
 ```c
@@ -548,7 +574,7 @@ int BugSplat_IsWerEnabled(void);
 
 **Description:** Returns `1` if BugSplat's Windows Error Reporting runtime exception module is registered for this process, `0` otherwise. Fail-fast terminations — stack buffer overrun (`0xC0000409`), heap corruption (`0xC0000374`), and `__fastfail` — bypass the unhandled exception filter, so they are reported only when this returns `1`. In an app with `uiAccess="true"`, every crash and hang is reported only when this returns `1`; see [Apps with uiAccess](how-the-windows-crash-reporter-works.md#apps-with-uiaccess).
 
-Registration requires `BugSplatWer.dll` beside the host executable and a value naming its full path under `RuntimeExceptionHelperModules` (see [Registry Changes](bugsplat-for-windows-upgrade-guide.md#registry-changes)). It fails silently when either is missing, so check this at startup and warn during development.
+Registration requires `BugSplatWer.dll` beside `BugSplatMonitor.exe` (beside the host executable before 9.10.0) and a value naming its full path under `RuntimeExceptionHelperModules` (see [Registry Changes](bugsplat-for-windows-upgrade-guide.md#registry-changes)). It fails silently when either is missing, so check this at startup and warn during development.
 
 **Returns:** `1` if WER integration is registered, `0` otherwise.
 

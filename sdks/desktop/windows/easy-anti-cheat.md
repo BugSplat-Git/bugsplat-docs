@@ -32,39 +32,41 @@ In the folder you ship, rename `BugSplatMonitor.exe` to a name beginning with `C
 
 ### 2. Tell BugSplat the new name
 
-Call `SetMonitorExeName` before you create BugSplat, because creating it starts the monitor.
+Call `SetMonitorPath` before you create BugSplat, because creating it starts the monitor.
 
 {% tabs %}
 {% tab title="C++" %}
 ```cpp
-BugSplat::SetMonitorExeName(L"CrashReportBugSplat.exe");
+BugSplat::SetMonitorPath(L"CrashReportBugSplat.exe");
 BugSplat bugsplat(L"my_database", L"MyGame", L"1.0.0");
 ```
 {% endtab %}
 
 {% tab title="C" %}
 ```c
-BugSplat_SetMonitorExeName(L"CrashReportBugSplat.exe");
+BugSplat_SetMonitorPath(L"CrashReportBugSplat.exe");
 BugSplat_Init(L"my_database", L"MyGame", L"1.0.0");
 ```
 {% endtab %}
 
 {% tab title="C#" %}
 ```csharp
-BugSplat.SetMonitorExeName("CrashReportBugSplat.exe");
+BugSplat.SetMonitorPath("CrashReportBugSplat.exe");
 var bugsplat = new BugSplat("my_database", "MyGame", "1.0.0");
 ```
 {% endtab %}
 {% endtabs %}
 
-The name is a file name only, with no path. The call returns false, and changes nothing, if the name contains a path or the monitor has already been started.
+Pass the new file name. If you ship BugSplat's files in a folder of their own, pass the path to the renamed monitor instead; see [Shipping the Runtime Files in Another Folder](README.md#shipping-the-runtime-files-in-another-folder). The call returns false, and changes nothing, if the path is invalid or the monitor has already started.
+
+`SetMonitorPath` was added in 9.10.0. Earlier releases have `SetMonitorExeName` (`BugSplat_SetMonitorExeName` in C), which takes a file name only. It still works in 9.10.0 but is deprecated.
 
 ### 3. Sign the game folder last
 
 Easy Anti-Cheat checks your game's files against a catalog made by `anticheat_integritytool.exe`. Run the tool as the last step of your build, after the rename, so the catalog lists the monitor under its new name.
 
 {% hint style="info" %}
-Easy Anti-Cheat has a second way to allow a crash reporter: set `crash_reporter_name` in `anticheat_integritytool.cfg`, for example `crash_reporter_name = "BugSplatMonitor.exe";`. With that setting you don't rename the monitor or call `SetMonitorExeName`.
+Easy Anti-Cheat has a second way to allow a crash reporter: set `crash_reporter_name` in `anticheat_integritytool.cfg`, for example `crash_reporter_name = "BugSplatMonitor.exe";`. With that setting you don't rename the monitor or call `SetMonitorPath`.
 {% endhint %}
 
 ## What's different in a protected game
@@ -84,7 +86,7 @@ Easy Anti-Cheat has a second way to allow a crash reporter: set `crash_reporter_
 | Symptom | Likely cause |
 | --- | --- |
 | The game freezes and ends soon after starting, without crashing | The monitor's file name doesn't begin with `CrashReport`, and it isn't named in `crash_reporter_name` |
-| The game crashes, nothing is reported, and no monitor process ran | `SetMonitorExeName` wasn't called, was called after BugSplat was created, or names a file that isn't in the game's folder |
+| The game crashes, nothing is reported, and no monitor process ran | `SetMonitorPath` wasn't called, was called after BugSplat was created, or names a monitor that isn't in BugSplat's folder, the game's folder or at the path given |
 | Easy Anti-Cheat reports an untrusted or modified file | The monitor was renamed, or a file changed, after the integrity tool ran. Run it again |
 | The report doesn't reach BugSplat | Read `BugSplat.log` in the crash folder under `%TEMP%\BugSplat\<application>-<version>\`. A folder that is still there holds a report that wasn't sent, and is sent the next time the game starts |
 
