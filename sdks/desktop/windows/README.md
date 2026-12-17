@@ -183,7 +183,7 @@ BugSplat bugsplat(L"my_database", L"MyAddIn", L"1.0.0");
 
 * **A relative path starts at BugSplat's own folder,** or at the executable's folder if the monitor isn't there. Absolute paths work too.
 * **`BugSplatReporter.exe`, `BugSplatTheme\` and `BugSplatWer.dll` go beside the monitor.** Register `BugSplatWer.dll` under `RuntimeExceptionHelperModules` at that path.
-* **In someone else's process, BugSplat reports all of that process's crashes,** not just the ones in your code. Crash signatures are built from frames in modules under the executable's folder, which belongs to the host, so they land in the host's frames whenever any are on the stack.
+* **In someone else's process, BugSplat reports all of that process's crashes,** not just the ones in your code.
 
 The C API has `BugSplat_SetMonitorPath`, called before `BugSplat_Init`. Both return false if the path is invalid or the monitor has already started. See [SetMonitorPath](bugsplat-for-windows-api-documentation.md#setmonitorpath).
 
