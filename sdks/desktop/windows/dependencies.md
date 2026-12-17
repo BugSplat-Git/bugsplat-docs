@@ -12,5 +12,5 @@ Our redistributable components are built from the Microsoft Visual C++ technolog
 | RapidJSON | 1.1.0 \(August 2022 master\) | MIT | [https://github.com/Tencent/rapidjson/](https://github.com/Tencent/rapidjson/) | BugSplatMonitor.exe, BugSplatWer.dll |
 | Windows Template Library \(WTL\) | 10.0.8356 | MS-PL | [https://sourceforge.net/projects/wtl/](https://sourceforge.net/projects/wtl/) | BugSplatMonitor.exe |
 
-Sample applications and build tools, such as `symbol-upload-windows.exe`, aren't redistributed with your application and aren't listed here.
+Sample applications and build tools, such as `bugsplat.exe`, aren't redistributed with your application and aren't listed here.
 

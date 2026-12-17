@@ -119,6 +119,7 @@
 * [Using BugSplat](introduction/development/README.md)
 * [Using the App](introduction/development/using-the-app.md)
 * [Symbol Files](introduction/development/working-with-symbol-files/README.md)
+  * [Upload Symbols with the BugSplat CLI](introduction/development/working-with-symbol-files/upload-symbols-with-the-bugsplat-cli.md)
   * [Upload Symbols with symbol-upload](introduction/development/working-with-symbol-files/upload-symbols-with-symbol-upload.md)
   * [How to Manually Upload Symbols](introduction/development/working-with-symbol-files/how-to-manually-upload-symbols.md)
   * [Managing Symbol Storage](introduction/development/working-with-symbol-files/managing-symbol-storage.md)

@@ -6,6 +6,10 @@ description: >-
 
 # Upload Symbols with symbol-upload
 
+{% hint style="info" %}
+The `symbol-upload` tool remains fully supported. For a new setup, we recommend the [BugSplat CLI](upload-symbols-with-the-bugsplat-cli.md). [Coming from symbol-upload](../web-services/bugsplat-cli.md#coming-from-symbol-upload) shows how each `symbol-upload` option maps to `bugsplat symbols upload`.
+{% endhint %}
+
 ## Overview 👀
 
 Symbol-upload is a cross-platform application that automatically uploads [symbol files](./) as part of your build process and is the successor of [SendPdbs](sendpdbs-legacy.md). Each build of your product that sends crash reports must have an exact set of matching symbol files uploaded to BugSplat.

@@ -72,7 +72,7 @@ This applies even if your own application doesn't need the Visual C++ runtime (f
 {% endhint %}
 
 4. Include **`BugSplat.h`** in your application's source.
-5. Create an instance of `BugSplat` following the example in [MyConsoleCrasher](../../../introduction/getting-started/posting-a-test-crash/myconsolecrasher-c-plus-plus/). The BugSplat constructor requires three parameters: `database`, `application`, and `version`. A new BugSplat database can be created on the [Database](https://app.bugsplat.com/v2/database) page. Choose values for application name and version to match your product release. These same values are typically used when uploading symbol files for your application. Learn more about symbol uploads at [symbol-upload](../../../introduction/development/working-with-symbol-files/upload-symbols-with-symbol-upload.md).
+5. Create an instance of `BugSplat` following the example in [MyConsoleCrasher](../../../introduction/getting-started/posting-a-test-crash/myconsolecrasher-c-plus-plus/). The BugSplat constructor requires three parameters: `database`, `application`, and `version`. A new BugSplat database can be created on the [Database](https://app.bugsplat.com/v2/database) page. Choose values for application name and version to match your product release. These same values are typically used when uploading symbol files for your application. Learn more about symbol uploads at [Upload Symbols with the BugSplat CLI](../../../introduction/development/working-with-symbol-files/upload-symbols-with-the-bugsplat-cli.md).
 
 ```cpp
 #include "BugSplat.h"
@@ -81,11 +81,13 @@ BugSplat g_BugSplat(BUGSPLAT_DATABASE, APPLICATION_NAME, APPLICATION_VERSION);
 ```
 
 6. Modify your build settings so that symbol files are created for release builds. Set `C/C++ > General > Debug Information Format` to `Program Database /Zi`. Be sure to also set `Linker > Debugging > Generate Debug Info` to `Yes (/DEBUG)`.
-7. Configure a Post-Build step to upload your application's [symbol files](../../../introduction/development/working-with-symbol-files/). Your script should authenticate using OAuth Client Credentials. You can create credentials on the [Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page under the OAuth tab. Set them as `SYMBOL_UPLOAD_CLIENT_ID` and `SYMBOL_UPLOAD_CLIENT_SECRET` in the build environment so the secret stays out of your project file.
+7. Configure a Post-Build step to upload your application's [symbol files](../../../introduction/development/working-with-symbol-files/). Your script should authenticate using OAuth Client Credentials. You can create credentials on the [Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page under the OAuth tab. Set them as `BUGSPLAT_CLIENT_ID` and `BUGSPLAT_CLIENT_SECRET` in the build environment so the secret stays out of your project file and off the command line. The SDK download includes the [BugSplat CLI](../../../introduction/development/working-with-symbol-files/upload-symbols-with-the-bugsplat-cli.md) as `Tools\bugsplat.exe`, and the samples' `Scripts\SymbolUpload.ps1` scripts show a complete post-build upload. Copy `bugsplat.exe` to a folder on your build machine's `PATH`, or install the CLI from npm, and run:
 
 ```batch
-symbol-upload-windows.exe -b your-database -a your-app -v your-version -d "$(OutDir)\" -f "*.{pdb,exe,dll}"
+bugsplat symbols upload -b your-database -a your-app -v your-version -d "$(OutDir)\" -f "*.{pdb,exe,dll}"
 ```
+
+`$(OutDir)` ends with a backslash. The second backslash before the closing quote keeps Windows from reading `\"` as an escaped quote, so leave it in.
 
 `-f` defaults to `*.js.map`, so leave it out and nothing from a C++ build is uploaded.
 
