@@ -222,11 +222,13 @@ The watchdog works from `app.asar` and in bundled apps. Until the main process s
 
 See the [README](https://github.com/BugSplat-Git/bugsplat-electron#readme) for the attributes these reports carry.
 
-## Replay 🎞️ <a href="#replay" id="replay"></a>
+## Replay (experimental) 🎞️ <a href="#replay" id="replay"></a>
 
 {% hint style="warning" %}
 **Replay records everything on screen.** It takes screenshots of your app's window, so it captures any text people type, including passwords, and anything else the window shows. Replay is off by default. Call `pauseReplay()` before a screen shows passwords, payment or account details, and `resumeReplay()` after it closes, or leave replay off.
 {% endhint %}
+
+Replay is experimental: its options and the `bugsplat-replay.bsr` format may change in a minor release of `@bugsplat/electron`.
 
 Replay shows what was on screen in the seconds before a crash. With `replay: true`, `@bugsplat/electron` takes a screenshot of the focused window once a second and keeps the last 20, scaled so the longer side is at most 640 pixels and saved as JPEG. Crash, error and hang reports carry them as one file, `bugsplat-replay.bsr`, the same format the BugSplat Unity and Unreal SDKs use, and BugSplat plays them on the crash's page. Nothing is uploaded unless a report is sent, and feedback reports never carry screenshots.
 
@@ -246,7 +248,30 @@ showSignInForm();
 await bugsplat.resumeReplay();
 ```
 
-Electron's `crashReporter` can't attach files to a minidump, so with replay on, `@bugsplat/electron` uploads minidumps itself. Renderer, GPU and utility process crashes are sent right away with the screenshots. A main-process crash is sent the next time the app starts. If the app is never opened again, that crash is never reported. The [README](https://github.com/BugSplat-Git/bugsplat-electron#replay) lists every option and which reports carry the screenshots.
+Electron's `crashReporter` can't attach files to a minidump, so with replay or breadcrumbs on, `@bugsplat/electron` uploads minidumps itself. Renderer, GPU and utility process crashes are sent right away with the screenshots. A main-process crash is sent the next time the app starts. If the app is never opened again, that crash is never reported. With both off, the default, Crashpad uploads every native crash itself, right away. The [README](https://github.com/BugSplat-Git/bugsplat-electron#replay-experimental) lists every option and which reports carry the screenshots.
+
+## Breadcrumbs (experimental) 🍞 <a href="#breadcrumbs" id="breadcrumbs"></a>
+
+Breadcrumbs are short notes about what happened before a report: a window opening, a request failing, a step your app marks. They are experimental and off by default. With `breadcrumbs: true`, `@bugsplat/electron` keeps the last 128 breadcrumbs and the last 256 console warnings and errors, and attaches them to every report it sends as `bugsplat-breadcrumbs.ndjson`.
+
+```typescript
+import { addBreadcrumb, init } from '@bugsplat/electron';
+
+init({
+    database: 'fred',
+    breadcrumbs: true,
+});
+
+addBreadcrumb('Opened settings', { category: 'ui' });
+```
+
+While breadcrumbs are off, `addBreadcrumb()` does nothing, so the calls can stay in your code.
+
+{% hint style="warning" %}
+**Log lines can contain personal data.** They are your app's console warnings and errors, so they carry whatever your code logs. To keep breadcrumbs without them, set `breadcrumbs: { automatic: { console: false } }`.
+{% endhint %}
+
+The [README](https://github.com/BugSplat-Git/bugsplat-electron#breadcrumbs-experimental) lists the automatic breadcrumbs and their switches.
 
 ## Symbols and source maps 🗺️
 
