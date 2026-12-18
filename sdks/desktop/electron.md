@@ -407,7 +407,7 @@ init({
 
 ### Breadcrumbs on disk
 
-The main process keeps breadcrumbs in memory and also writes them to a `bugsplat` folder inside the app's `userData` folder, so a main-process crash doesn't lose them. A main-process crash report, sent at the next launch, carries every breadcrumb the run kept. A renderer, GPU or utility process crash report carries the breadcrumbs recorded up to the crash.
+The main process keeps breadcrumbs in memory and also writes them to a `bugsplat` folder inside the app's `userData` folder, so a main-process crash doesn't lose them. A main-process crash report, sent at the next launch, carries the breadcrumbs that were on disk when the process crashed, so it can miss the ones added just before the crash. A renderer, GPU or utility process crash report carries the breadcrumbs recorded up to the crash.
 
 ## Native crashes with replay or breadcrumbs 📤 <a href="#native-crash-uploads" id="native-crash-uploads"></a>
 
