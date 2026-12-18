@@ -14,11 +14,11 @@ Additionally, the Dashboard page provides a view of your top Crash Groups in a d
 
 <figure><img src="../../.gitbook/assets/bugsplat-dashboard-may-9-2023.png" alt=""><figcaption><p>Dashboard Page</p></figcaption></figure>
 
-## Navigating with Breadcrumbs
+## Navigating with the Path Bar <a href="#navigating-with-breadcrumbs" id="navigating-with-breadcrumbs"></a>
 
-BugSplat provides a breadcrumb navigation control so that users always know where they are in their data, what they're looking for, and how to get back to where they were.
+BugSplat provides a path bar so that users always know where they are in their data, what they're looking for, and how to get back to where they were.
 
-The breadcrumb control is laid out as follows `Database / Applications / Versions / ID`
+The path bar is laid out as follows `Database / Applications / Versions / ID`
 
 The database, application, and version controls contain searchable dropdowns that allow users to quickly find what they're looking for. Select a database to enable the applications dropdown. Next, select an application or multiple applications to reveal the versions dropdown. Select a version or multiple versions to filter the data further. Click the **ID** of a crash to see its details or click a crash's Stack Key to see information about the crash's group.
 
