@@ -235,7 +235,7 @@ This is on by default. Uncheck **Capture Unobserved Task Exceptions** on your op
 Two experimental options, both off by default, attach what happened before a crash to your reports:
 
 * **Replay.** With `CaptureReplay` on, the last 20 seconds of low frame rate screenshots are kept in memory and attached to crash, hang, and error reports as one `replay.bsr` file. The screenshots show everything on the screen, including personal data, so pause replay on private screens.
-* **Breadcrumbs.** With `CaptureBreadcrumbs` on, the most recent events, your own notes from `BugSplatBreadcrumbs.Add`, and Unity log warnings and errors are kept in memory and attached to crash, hang, error, and feedback reports as one `breadcrumbs.bsb` file. They can contain personal data, log messages above all.
+* **Breadcrumbs.** With `CaptureBreadcrumbs` on, the most recent events, your own notes from `BugSplatBreadcrumbs.Add`, and Unity log warnings and errors are kept in memory and attached to crash, hang, error, and feedback reports as one `breadcrumbs.bsb` file. They can contain personal data, and log messages are the most likely place for it. `CaptureLogMessages` turns log messages off, and `BugSplatBreadcrumbs.BeforeAdd` can change or drop an entry before it is kept.
 
 See [Replay and Breadcrumbs](unity/replay-and-breadcrumbs.md) for setup, the privacy controls, and which reports carry each file.
 
