@@ -94,6 +94,8 @@ bugsplat databases create barney --from fred
 | `bugsplat login`, `logout`, `whoami` | Sign in through your browser, sign out, and show who is signed in |
 | `bugsplat databases list`, `databases create <name>` | List the databases you can open, or create one |
 | `bugsplat reports list`, `reports get <id>`, `reports reprocess <id>` | List crash reports, show one, or ask BugSplat to process one again |
+| `bugsplat reports replay <id>` | Experimental. Save a crash's replay as a page that plays offline, or with `--format frames` as its JPEG frames |
+| `bugsplat reports breadcrumbs <id>` | Experimental. Print the events and log messages the app recorded before a crash, or with `--format json` as JSON |
 | `bugsplat groups list`, `groups get <id>`, `groups set-status <id> <status>` | List crash groups, show one, or change its status |
 | `bugsplat versions list` | List application versions |
 | `bugsplat defects create`, `link`, `unlink` | File a crash group as a defect in your issue tracker, link it to a defect that already exists, or remove the link |
@@ -136,6 +138,20 @@ Some commands change data:
 * `bugsplat reports reprocess <id>` asks BugSplat to process a crash report again, for example after you upload its symbols.
 
 `defects create`, `defects link`, and `reports reprocess --force` ask you to confirm at a terminal. In a script, add `--yes`.
+
+### Replay and breadcrumbs (experimental) <a href="#replay-and-breadcrumbs" id="replay-and-breadcrumbs"></a>
+
+`bugsplat reports replay <id>` and `bugsplat reports breadcrumbs <id>` read the two files an app can attach to a crash report when [Replay and Breadcrumbs](../replay-and-breadcrumbs.md) are turned on in its BugSplat SDK: `replay.bsr`, the last seconds on screen before the crash, and `breadcrumbs.bsb`, the events and log messages recorded before the crash.
+
+```bash
+bugsplat reports replay 42                 # writes crash-42-replay.html, which plays offline in a browser
+bugsplat reports replay 42 --format frames # writes crash-42-replay/ with the JPEG frames and frames.json
+bugsplat reports breadcrumbs 42            # prints one line per event or log message, oldest first
+```
+
+Each command gets the link to the report's crash archive from the `get-report` tool, downloads the archive, and reads the file on your computer. With `--file`, `reports replay` reads a crash report archive (`.zip`) or a `replay.bsr` on disk, and `reports breadcrumbs` reads an archive or a `breadcrumbs.bsb`. With `--file`, neither command makes a network request. These commands have options of their own, which `--help` lists. [Replay and Breadcrumbs](../replay-and-breadcrumbs.md#read-them-with-the-bugsplat-cli) describes what each command writes and prints.
+
+Both commands are experimental: the commands and the file formats may change. A replay is a series of screenshots, and log messages are copied as they are, so the files can contain personal data.
 
 ## Text and JSON output
 

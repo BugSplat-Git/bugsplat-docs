@@ -6,7 +6,7 @@ description: >-
 
 # MCP Tools
 
-BugSplat's [MCP server](README.md) has thirteen tools. Seven read crash data, one creates a database, one asks BugSplat to process a crash report again, three file defects in your connected issue tracker, and one sets a crash group's status. Your assistant picks a tool and fills in its arguments from your question, so you rarely type these yourself. This page shows what each tool can answer and how to check the arguments your assistant chose.
+BugSplat's [MCP server](README.md) has fourteen tools. Eight read crash data, one creates a database, one asks BugSplat to process a crash report again, three file defects in your connected issue tracker, and one sets a crash group's status. A fifteenth tool, `get-report-replay-link`, is for the report view that an assistant with MCP Apps support can show for `get-report`: the view calls it to download the replay it plays, and your assistant doesn't call it. Your assistant picks a tool and fills in its arguments from your question, so you rarely type these yourself. This page shows what each tool can answer and how to check the arguments your assistant chose.
 
 Every tool except `list-databases` and `create-database` takes a `database` argument. Leave it out and the tool reads your default database. Every tool also takes a `format` argument, described under [Output format](#output-format).
 
@@ -103,11 +103,31 @@ The **Processing** line says how far the report has been processed: still proces
 
 The **Modules** section appears once the report is fully processed. It gives the number of modules in the report and how many have missing symbols, then lists the modules that have missing symbols and at least one stack frame in a thread. Each module is listed with its debug id, which identifies the exact build of the symbol file it needs. Upload those symbol files, then call [`reprocess-report`](#reprocess-report). Set `modules` to `all` to list every module with its symbol status: loaded, missing, or unknown.
 
+The **Replay** line appears when the app attached a [replay](../../replay-and-breadcrumbs.md), the last seconds on screen before the crash as screenshot frames. The line gives the number of frames, the time they cover, and a link to the Crash page, where the replay plays. The frames are in the crash archive as `replay.bsr`, and [`get-report-replay`](#get-report-replay) returns them as images.
+
+The **Breadcrumbs** section appears when the app attached [breadcrumbs](../../replay-and-breadcrumbs.md). Its first line gives the number of entries in `breadcrumbs.bsb`, and how many of them are events and how many are log messages. The latest entries follow, oldest first: 50 at most, and fewer when the entries are long. Each entry has its seconds before the end of the session, level, kind (`event` or `log`), category, message, and data. `(x3)` after an entry means the entry was recorded three times in a row, and `(truncated)` means the entry was shortened to fit.
+
+The Replay line and the Breadcrumbs section are experimental and may change. Breadcrumbs can contain personal data, because log messages are copied as they are.
+
 | Argument | Type | Description |
 | -------- | ---- | ----------- |
 | id<mark style="color:red;">\*</mark> | integer | Crash id, from `list-reports` or `get-group` |
 | database | string | Database to read |
 | modules | string | `missing`, the default, lists the modules that have missing symbols and stack frames. `all` lists every module. |
+
+## get-report-replay
+
+Returns the screenshot frames of a crash report's [replay](../../replay-and-breadcrumbs.md) as JPEG images, oldest first, so your assistant can look at what was on screen before the crash. The Replay line of [`get-report`](#get-report) says whether a report has a replay.
+
+The result lists the frames, each with its index (0 is the oldest), the time it was captured, and its size. The images follow in the same order. Frames come a page at a time, and the last line says which `start` to ask for next. When the tool has no frames to return, the result gives the reason.
+
+This tool is experimental and may change. The frames are screenshots of the app, so they can contain personal data.
+
+| Argument | Type | Description |
+| -------- | ---- | ----------- |
+| id<mark style="color:red;">\*</mark> | integer | Crash id, from `list-reports` or `get-group` |
+| database | string | Database to read |
+| start | integer | Index of the first frame to return. Defaults to `0`, the oldest frame. |
 
 ## reprocess-report
 

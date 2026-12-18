@@ -177,6 +177,10 @@ AMyUnrealCrasherGameModeBase::AMyUnrealCrasherGameModeBase()
 }
 </code></pre>
 
+## Replay and Breadcrumbs (experimental) 🎞️
+
+The [BugSplat Unreal Plugin](unreal-engine/unreal-engine-plugin.md) can attach a replay, the last few seconds of screenshots, and breadcrumbs, a timeline of events and log messages, to each crash report. Both are experimental and off by default, and both can contain personal data. See [Unreal Replay and Breadcrumbs](unreal-engine/replay-and-breadcrumbs.md) for setup and the privacy controls.
+
 ## User Feedback 💬
 
 In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, and reports with the same group are listed together as one crash group. For more information about how to add user feedback to your game please refer to the [BugSplat Unreal Plugin](unreal-engine/unreal-engine-plugin.md#user-feedback) documentation.
