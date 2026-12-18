@@ -294,7 +294,7 @@ The screenshots take frame count times slot capacity of memory, about 1.9 MB wit
 
 ### How screenshots are taken
 
-The main process calls `webContents.capturePage()` on the focused window, or on the window that was focused last while the app is in the background. It skips:
+The main process calls `webContents.capturePage()` on the focused window, or on the window that was focused last while the app is in the background. Failing both, it uses any visible window. It skips:
 
 * hidden and minimized windows,
 * a screenshot identical to the previous one, and
@@ -420,7 +420,7 @@ Electron's `crashReporter` can't attach files to a minidump, so with replay or b
 * **Renderer, GPU and utility process crashes** are sent as soon as the minidump is written, with the screenshots and breadcrumbs up to the crash.
 * **Main-process crashes** are sent at the next launch, a few seconds after the app is ready, with the crashed run's screenshots and breadcrumbs.
 * **Retries:** a minidump that fails to upload is tried again at later launches, in at most 5 runs of the app. At most 5 minidumps from earlier runs are sent per launch, newest first, and minidumps older than 7 days are not sent.
-* **`native.rateLimit: true`** keeps its meaning: at most one upload is attempted an hour, as with Crashpad, and a minidump that comes up within the hour is not sent.
+* **`native.rateLimit: true`** keeps its meaning: at most one upload is attempted an hour, as with Crashpad, and a minidump that comes up within the hour is not sent. If two copies of the app try at the same moment, both can attempt an upload.
 * **`beforePost`** doesn't see native crashes, as with Crashpad's own upload.
 * **Several copies of the app** can run at the same time. If two copies start together after a crash, both can send that crash, and BugSplat then receives it twice.
 
