@@ -81,6 +81,8 @@ Copy `node_modules/@bugsplat/electron/dist/renderer.global.js` next to your page
 Everything except `database` is optional. The most commonly used options are:
 
 ```typescript
+import { init } from '@bugsplat/electron';
+
 init({
     database: 'fred',
     application: 'my-electron-app',      // defaults to app.name
@@ -98,7 +100,7 @@ init({
 
 The [README](https://github.com/BugSplat-Git/bugsplat-electron#configuration) documents every option, including `native` (the `crashReporter.start` options), `preload`, `processGone`, `unresponsive` and `beforePost`. The two experimental hang options are described in [Experimental hang reports](#experimental-hangs).
 
-The client returned by `init` exposes the same API in the main process and in renderers:
+The client returned by `init` exposes the same API in the main process and in renderers. In this list `bugsplat` is that client, and each argument stands for a value of your own:
 
 ```typescript
 bugsplat.setAppKey(appKey);           // Additional metadata that can be queried via BugSplat's web application
@@ -174,13 +176,33 @@ A native crash report contains native frames from the minidump; JavaScript frame
 * **Hang call stacks** require the page to opt in with the `Document-Policy: include-js-call-stacks-in-crash-reports` response header. Hangs of pages without the header aren't reported, and the SDK logs a warning the first time. Pages loaded with `loadFile` (`file://`) can't set headers, so serve your UI from a custom scheme and add the header with the `withJsCallStackPolicy` helper:
 
 ```typescript
+import { app, net, protocol } from 'electron';
+import * as path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { withJsCallStackPolicy } from '@bugsplat/electron';
 
-protocol.handle('app', async (request) => {
-    const response = await net.fetch(pathToFileURL(fileFor(request.url)).toString());
-    return new Response(response.body, {
-        headers: withJsCallStackPolicy({ 'content-type': 'text/html' }),
+// Before the app is ready.
+protocol.registerSchemesAsPrivileged([
+    { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } },
+]);
+
+app.whenReady().then(() => {
+    const root = path.join(__dirname, 'renderer');
+    protocol.handle('app', async (request) => {
+        const file = path.resolve(root, `.${decodeURIComponent(new URL(request.url).pathname)}`);
+        const relative = path.relative(root, file);
+        if (relative.startsWith('..') || path.isAbsolute(relative)) {
+            return new Response('Forbidden', { status: 403 });
+        }
+        const response = await net.fetch(pathToFileURL(file).toString());
+        return new Response(response.body, {
+            status: response.status,
+            headers: withJsCallStackPolicy({
+                'content-type': response.headers.get('content-type') ?? 'application/octet-stream',
+            }),
+        });
     });
+    // ...then load the UI with win.loadURL('app://bundle/index.html') instead of loadFile().
 });
 ```
 
@@ -191,6 +213,8 @@ protocol.handle('app', async (request) => {
 Two options report hangs that the default hang reports can't see. Both are off by default:
 
 ```typescript
+import { init } from '@bugsplat/electron';
+
 init({
     database: 'fred',
     experimentalNativeRendererHangs: true, // minidump of a renderer hung outside JavaScript
@@ -233,6 +257,8 @@ Replay is experimental: its options and the `replay.bsr` format may change in a 
 Replay shows what was on screen in the seconds before a crash. With `replay: true`, `@bugsplat/electron` takes a screenshot of the focused window once a second and keeps the last 20, scaled so the longer side is at most 640 pixels and saved as JPEG. Crash, error and hang reports carry them as one file, `replay.bsr`, the same format the BugSplat Unity and Unreal SDKs use, and BugSplat plays them on the Crash page. Nothing is uploaded unless a report is sent, and feedback reports never carry screenshots.
 
 ```typescript
+import { init } from '@bugsplat/electron';
+
 init({
     database: 'fred',
     replay: true,
@@ -243,21 +269,32 @@ With replay on, a main-process native crash is reported the next time the app st
 
 ### Pausing replay
 
-Call `pauseReplay()` from the main process or from a renderer while a screen shows passwords, chat, account or payment details, and `resumeReplay()` when it closes. No screenshots are taken while replay is paused. Screenshots taken before the pause are kept and still go with the next report. In a renderer both calls return a promise:
+Call `pauseReplay()` from the main process or from a renderer while a screen shows passwords, chat, account or payment details, and `resumeReplay()` when it closes. No screenshots are taken while replay is paused. Screenshots taken before the pause are kept and still go with the next report.
+
+Both are methods of the client that `init()` returns. A renderer calls `init()` once, as shown in [Renderer](#renderer): keep the client that call returns. In a renderer both methods return a promise:
 
 ```typescript
-// In a renderer, around a sign-in form:
-await bugsplat.pauseReplay();
-showSignInForm();
-// ...after the form closes:
-await bugsplat.resumeReplay();
+import { init } from '@bugsplat/electron/renderer';
+
+// Your renderer's one init() call, now keeping the client it returns.
+const bugsplat = init();
+
+async function signIn() {
+    await bugsplat.pauseReplay();
+    // ...show the sign-in form and wait for it to close...
+    await bugsplat.resumeReplay();
+}
 ```
+
+Code elsewhere in the same renderer gets that client from `getClient()`, also exported by `@bugsplat/electron/renderer`. `getClient()` returns `null` until `init()` has run.
 
 ### Replay options
 
 Pass an object in place of `true` to change how screenshots are taken:
 
 ```typescript
+import { init } from '@bugsplat/electron';
+
 init({
     database: 'fred',
     replay: { intervalMs: 2000, frameCount: 30 },
@@ -361,6 +398,8 @@ These requests are not covered: requests from pages that don't load the renderer
 Pass an object in place of `true` to choose what is kept:
 
 ```typescript
+import { init } from '@bugsplat/electron';
+
 init({
     database: 'fred',
     breadcrumbs: {
