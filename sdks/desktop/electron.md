@@ -291,13 +291,13 @@ Each screenshot is scaled, saved as JPEG and written into its slot in `<userData
 
 ## Breadcrumbs (experimental) 🍞 <a href="#breadcrumbs" id="breadcrumbs"></a>
 
-Breadcrumbs are short notes about what happened before a report: a window opening, a request failing, a step your app marks. They are experimental and off by default: their options and the `breadcrumbs.bsb` format may change in a minor release of `@bugsplat/electron`.
+Breadcrumbs are a timeline of what happened before a report. Each entry is either an event, recorded by `@bugsplat/electron` or by your code, or a log message copied from your app's console. Breadcrumbs are experimental and off by default: their options and the `breadcrumbs.bsb` format may change in a minor release of `@bugsplat/electron`.
 
 {% hint style="warning" %}
-**Log lines can contain personal data.** They are your app's console warnings and errors, so they carry whatever your code logs: email addresses, file paths, request details. To keep breadcrumbs without them, set `breadcrumbs: { automatic: { console: false } }`.
+**Log messages can contain personal data.** They are your app's console warnings and errors, so they carry whatever your code logs: email addresses, file paths, request details. To keep events without log messages, set `breadcrumbs: { automatic: { console: false } }`.
 {% endhint %}
 
-With `breadcrumbs: true`, `@bugsplat/electron` keeps the last 128 breadcrumbs and, separately, the last 256 console warnings and errors, so log lines never push breadcrumbs out. Every crash, error, hang and feedback report it sends carries them as one file, `breadcrumbs.bsb`, the same format the BugSplat Unity and Unreal SDKs use. Breadcrumbs work with or without replay. When both are on, breadcrumbs and screenshots share one clock, so they line up in time.
+With `breadcrumbs: true`, `@bugsplat/electron` keeps the last 128 events and, separately, the last 256 log messages, so log messages never push events out. Every crash, error, hang and feedback report it sends carries them as one file, `breadcrumbs.bsb`, the same format the BugSplat Unity and Unreal SDKs use. Breadcrumbs work with or without replay. When both are on, breadcrumbs and screenshots share one clock, so they line up in time.
 
 ```typescript
 import { addBreadcrumb, init } from '@bugsplat/electron';
@@ -312,9 +312,9 @@ addBreadcrumb('Opened settings', { category: 'ui', data: { tab: 'privacy' } });
 
 With breadcrumbs on, a main-process native crash is reported the next time the app starts. Read [Native crashes with replay or breadcrumbs](#native-crash-uploads) before you turn breadcrumbs on.
 
-### Adding breadcrumbs
+### Adding events
 
-Call `addBreadcrumb()` from the main process, before or after `init()`, or from a renderer:
+To add an event of your own, call `addBreadcrumb()` from the main process, before or after `init()`, or from a renderer:
 
 ```typescript
 import { addBreadcrumb } from '@bugsplat/electron/renderer';
@@ -322,32 +322,32 @@ import { addBreadcrumb } from '@bugsplat/electron/renderer';
 addBreadcrumb('Checkout started', { level: 'info', data: { items: 3 } });
 ```
 
-* While breadcrumbs are off, `addBreadcrumb()` does nothing and throws no error, so the calls can stay in your code. Breadcrumbs added before `init()` are dropped if `init()` doesn't turn breadcrumbs on.
+* While breadcrumbs are off, `addBreadcrumb()` does nothing and throws no error, so the calls can stay in your code. Events added before `init()` are dropped if `init()` doesn't turn breadcrumbs on.
 * `level` is `debug`, `info` (the default), `warning`, `error` or `fatal`. `data` holds strings, numbers and booleans.
-* The category, message and data of one breadcrumb are kept to 2,008 bytes of UTF-8 together (a 2,048-byte slot less its 40-byte header), and the category is cut to 64 bytes. A longer message is cut at a character boundary and marked truncated, and its data is dropped.
-* A breadcrumb that repeats the one before it is counted and is not added again.
-* Renderer breadcrumbs reach the main process through the `@bugsplat/electron` preload, from pages that pass `trustSender`. With `nodeIntegration: true` and no preload, they go over `ipcRenderer` once the page has called the renderer `init()`. A page with neither way to reach the main process can't add breadcrumbs, and its calls are ignored.
+* The category, message and data of one entry, an event or a log message, are kept to 2,008 bytes of UTF-8 together (a 2,048-byte slot less its 40-byte header), and the category is cut to 64 bytes. A longer message is cut at a character boundary and marked truncated, and its data is dropped.
+* An event that repeats the event before it is counted and is not added again. Log messages are counted the same way.
+* Renderer events reach the main process through the `@bugsplat/electron` preload, from pages that pass `trustSender`. With `nodeIntegration: true` and no preload, they go over `ipcRenderer` once the page has called the renderer `init()`. A page with neither way to reach the main process can't add events, and its calls are ignored.
 
-### Automatic breadcrumbs <a href="#automatic-breadcrumbs" id="automatic-breadcrumbs"></a>
+### Automatic events and log messages <a href="#automatic-events" id="automatic-events"></a>
 
-With breadcrumbs on, `@bugsplat/electron` also adds the breadcrumbs and log lines below. Each source has its own switch under `automatic`, and every switch is on unless you turn it off:
+With breadcrumbs on, `@bugsplat/electron` records these events and log messages for you. Each source has its own switch under `automatic`, and every switch is on unless you turn it off:
 
-| Switch       | Category     | What it adds                                                                         |
+| Switch       | Category     | What it records                                                                      |
 | ------------ | ------------ | ------------------------------------------------------------------------------------ |
 | `navigation` | `navigation` | Pages that fail to load.                                                             |
 | `window`     | `window`     | Windows created, closed, focused, blurred, full screen, unresponsive and responsive. |
 | `process`    | `process`    | Renderer and child processes that go away.                                           |
 | `lifecycle`  | `lifecycle`  | Suspend, resume, screen lock and unlock, and quit.                                   |
-| `network`    | `network`    | Failed requests. See [Network breadcrumbs](#network-breadcrumbs).                    |
+| `network`    | `network`    | Failed requests. See [Network events](#network-events).                              |
 | `update`     | `update`     | Events from Electron's `autoUpdater`.                                                |
 | `error`      | `error`      | Each error report `@bugsplat/electron` sends.                                        |
-| `console`    | log lines    | Console messages from renderers (`console`) and from the main process (`main`).      |
+| `console`    | log messages | Console messages from renderers (`console`) and from the main process (`main`).      |
 
-Clicks, typing and page changes are not added as breadcrumbs.
+Clicks, typing and page changes are not recorded.
 
-### Network breadcrumbs <a href="#network-breadcrumbs" id="network-breadcrumbs"></a>
+### Network events <a href="#network-events" id="network-events"></a>
 
-`@bugsplat/electron` adds a breadcrumb for each request that fails: a response with status 400 or above, or a request that never gets a response. Aborted requests and successful ones are not recorded. Each breadcrumb keeps the method, the URL without credentials, query string or fragment, the status or the error message, and the API that made the request. Headers and bodies are never read.
+`@bugsplat/electron` records an event for each request that fails: a response with status 400 or above, or a request that never gets a response. Aborted requests and successful ones are not recorded. Each event keeps the method, the URL without credentials, query string or fragment, the status or the error message, and the API that made the request. Headers and bodies are never read.
 
 These requests are covered:
 
@@ -366,17 +366,17 @@ init({
     breadcrumbs: {
         logLevel: 'error',
         automatic: { network: false },
-        beforeAdd: (breadcrumb) => (breadcrumb.message.includes('token') ? null : breadcrumb),
+        beforeAdd: (entry) => (entry.message.includes('token') ? null : entry),
     },
 });
 ```
 
-| Option      | Default   | Description                                                                                                                                                      |
-| ----------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`   | `true`    | `true` when you pass an options object. `false` (or `breadcrumbs: false`) keeps nothing.                                                                         |
-| `automatic` | all on    | One switch per source in [Automatic breadcrumbs](#automatic-breadcrumbs).                                                                                        |
-| `logLevel`  | `warning` | Lowest console level kept as a log line.                                                                                                                         |
-| `beforeAdd` |           | Receives each breadcrumb and log line (`kind` tells them apart) and returns it, changed or not, or `null` to drop it. An entry is dropped if `beforeAdd` throws. |
+| Option      | Default   | Description                                                                                                                                                               |
+| ----------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`   | `true`    | `true` when you pass an options object. `false` (or `breadcrumbs: false`) keeps nothing.                                                                                  |
+| `automatic` | all on    | One switch per source in [Automatic events and log messages](#automatic-events).                                                                                          |
+| `logLevel`  | `warning` | Lowest console level kept as a log message.                                                                                                                               |
+| `beforeAdd` |           | Receives each event and log message (its `kind` is `'event'` or `'log'`) and returns it, changed or not, or `null` to drop it. An entry is dropped if `beforeAdd` throws. |
 
 ### Removing breadcrumbs
 
@@ -384,7 +384,7 @@ Use `beforeAdd` to change or drop entries. It applies to every kind of report. `
 
 ### Breadcrumbs on disk
 
-The main process keeps breadcrumbs in memory and also writes them to a `breadcrumbs` folder in the run's directory, `<userData>/bugsplat/runs/<run id>` (see [Several instances](#several-instances)), so a main-process crash doesn't lose them. A report that the run left behind is sent at a later launch with its breadcrumbs: a main-process crash report carries every breadcrumb the run kept, and a renderer, GPU or utility process crash report carries the breadcrumbs added up to the crash.
+The main process keeps breadcrumbs in memory and also writes them to a `breadcrumbs` folder in the run's directory, `<userData>/bugsplat/runs/<run id>` (see [Several instances](#several-instances)), so a main-process crash doesn't lose them. A report that the run left behind is sent at a later launch with its breadcrumbs: a main-process crash report carries every entry the run kept, and a renderer, GPU or utility process crash report carries the entries recorded up to the crash.
 
 ## Native crashes with replay or breadcrumbs 📤 <a href="#native-crash-uploads" id="native-crash-uploads"></a>
 
@@ -396,10 +396,11 @@ Electron's `crashReporter` can't attach files to a minidump, so with replay or b
 
 `@bugsplat/electron` starts `crashReporter` with `uploadToServer: false` and a crash dump folder of its own (`bugsplat-replay` inside `app.getPath('crashDumps')`). It posts each minidump to the same URL and with the same fields Crashpad would have used, with the screenshots when replay is on and the breadcrumbs when breadcrumbs are on.
 
-* **Renderer, GPU and utility process crashes** are sent as soon as the minidump is written, with the screenshots taken and the breadcrumbs added up to then. If you turned on process-gone reports for `crashed` or `oom` exits, the report for that crash carries no screenshots or breadcrumbs, so they aren't sent twice.
+* **Renderer, GPU and utility process crashes** are sent as soon as the minidump is written, with the screenshots taken and the breadcrumbs recorded up to then. If you turned on process-gone reports for `crashed` or `oom` exits, the report for that crash carries no screenshots or breadcrumbs, so they aren't sent twice.
 * **Main-process crashes** are sent at the next launch, a few seconds after the app is ready, with the crashed run's screenshots when replay is on and its breadcrumbs when breadcrumbs are on.
 * **Runs:** each minidump names the run that wrote it in the `bugsplat.run` crash key, and is sent with that run's screenshots and breadcrumbs. A minidump that names no run, such as one written by an earlier version of `@bugsplat/electron`, is sent without them.
 * **Held back until its files are saved:** a minidump is sent only after its run's screenshots and breadcrumbs have been saved for it. If they can't be read or saved yet, the minidump is held back and tried again later, at a later launch if needed, and its run's directory is kept until then. Files saved for a minidump at an earlier launch are sent only for the features that are still on.
+* **Left for a later launch:** a renderer, GPU or utility process minidump whose files weren't saved before the app closed is sent at a later launch with its run's breadcrumbs up to the crash. It carries the run's screenshots unless the app went on taking them for more than a few seconds after the crash. By then they no longer show the crash, so the minidump is sent without them.
 * **Several instances:** an instance never sends another instance's screenshots or breadcrumbs with its minidumps, and it leaves the minidumps of an instance that is still running to that instance.
 * **Retries and limits:** each minidump is sent once. A failed upload is retried twice in the same run, after 2 and 10 seconds, and then at up to 5 launches. At most 5 minidumps from earlier runs are sent per launch, newest first, and minidumps older than 7 days are not sent.
 * **`native.rateLimit: true`** keeps its meaning: at most one upload is attempted an hour, shared by every running instance, as with Crashpad. That attempt isn't retried in the same run, though a failed one can be tried again at a later launch. A minidump that comes up within the hour is not sent.
