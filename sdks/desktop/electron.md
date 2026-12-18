@@ -236,7 +236,7 @@ See the [README](https://github.com/BugSplat-Git/bugsplat-electron#readme) for t
 
 Replay is experimental: its options and the `replay.bsr` format may change in a minor release of `@bugsplat/electron`.
 
-Replay shows what was on screen in the seconds before a crash. With `replay: true`, `@bugsplat/electron` takes a screenshot of the focused window once a second and keeps the last 20, scaled so the longer side is at most 640 pixels and saved as JPEG. Crash, error and hang reports carry them as one file, `replay.bsr`, the same format the BugSplat Unity and Unreal SDKs use, and BugSplat plays them on the Crash page. Nothing is uploaded unless a report is sent, and feedback reports never carry screenshots.
+Replay shows what was on screen in the seconds before a crash. With `replay: true`, `@bugsplat/electron` takes a screenshot of the focused window once a second and keeps the last 20, scaled so the longer side is at most 640 pixels and saved as JPEG. Crash, error and hang reports carry them as one file, `replay.bsr`, and BugSplat plays them on the Crash page. Nothing is uploaded unless a report is sent, and feedback reports never carry screenshots.
 
 ```typescript
 import { init } from '@bugsplat/electron';
@@ -316,7 +316,7 @@ Breadcrumbs are one timeline of what happened before the crash: events `@bugspla
 **Console messages can contain personal data.** They are your app's console warnings and errors, so they carry whatever your code logs: email addresses, file paths, request details. To leave them out and keep the other breadcrumbs, set `breadcrumbs: { automatic: { console: false } }`.
 {% endhint %}
 
-With `breadcrumbs: true`, `@bugsplat/electron` keeps the latest 256 breadcrumbs. The crash, error, hang and feedback reports it sends carry them as one file, `breadcrumbs.bsb`, the same format the BugSplat Unity and Unreal SDKs use. One report goes without it: while `@bugsplat/electron` uploads minidumps itself, the process-gone report for a `crashed` or `oom` exit carries no breadcrumbs, because that crash's minidump carries them. Breadcrumbs work with or without replay. When both are on, breadcrumbs and screenshots share one clock, so they line up in time.
+With `breadcrumbs: true`, `@bugsplat/electron` keeps the latest 256 breadcrumbs. The crash, error, hang and feedback reports it sends carry them as one file, `breadcrumbs.bsb`. One report goes without it: while `@bugsplat/electron` uploads minidumps itself, the process-gone report for a `crashed` or `oom` exit carries no breadcrumbs, because that crash's minidump carries them. Breadcrumbs work with or without replay. When both are on, breadcrumbs and screenshots share one clock, so they line up in time.
 
 ```typescript
 import { addBreadcrumb, init } from '@bugsplat/electron';
