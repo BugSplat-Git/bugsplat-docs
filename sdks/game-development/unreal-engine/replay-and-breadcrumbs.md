@@ -48,7 +48,7 @@ The defaults keep 20 frames, one per second, scaled so the long edge is at most 
 
 | Setting                 | Default | Range      | What it sets |
 | ----------------------- | ------- | ---------- | ------------ |
-| `Frame Interval (ms)`   | 1000    | 100 and up | Milliseconds between frames |
+| `Frame Interval (ms)`   | 1000    | 100 to 60,000 | Milliseconds between frames |
 | `Frames Kept`           | 20      | 1 to 120   | Number of frames in the replay buffer |
 | `Frame Slot Size (KiB)` | 96      | 4 to 1024  | Space reserved for each JPEG frame |
 | `Max Frame Size (px)`   | 640     | 64 to 4096 | Frames are scaled down so their long edge is at most this many pixels |
