@@ -3,12 +3,12 @@
 The BugSplat Unity SDK can attach two files to a report that show what happened before a crash:
 
 * **Replay** shows what was on screen in the seconds before a crash, as low frame rate screenshots.
-* **Breadcrumbs** are a timeline of the moments before a crash. Each entry is either an event, recorded by the SDK or by your code, or a log message copied from Unity's log.
+* **Breadcrumbs** are one timeline of what happened before the crash: events the SDK records on its own, Unity's log warnings and errors, and breadcrumbs your code adds.
 
 Both are off by default. Nothing is uploaded unless a report is sent. Neither needs the other, and the two share one clock and one session id, so a report's breadcrumbs line up with its frames.
 
 {% hint style="warning" %}
-**Replay and breadcrumbs can contain personal data.** Replay takes screenshots of everything on the screen. Breadcrumbs include Unity log warnings and errors, from your code and from the packages you use, and the text and data of the events your code adds. Read [Pause replay on private screens](#pause-replay-on-private-screens) and [Change or drop entries](#change-or-drop-entries) before you turn either one on.
+**Replay and breadcrumbs can contain personal data.** Replay takes screenshots of everything on the screen. Breadcrumbs include Unity log warnings and errors, from your code and from the packages you use, and the text and data your code adds. Read [Pause replay on private screens](#pause-replay-on-private-screens) and [Change or drop breadcrumbs](#change-or-drop-breadcrumbs) before you turn either one on.
 {% endhint %}
 
 {% hint style="info" %}
@@ -91,9 +91,9 @@ With replay off, the SDK deletes a `replay.bsr` that an earlier run left there, 
 
 ## Breadcrumbs
 
-Breadcrumbs can contain personal data. Unity log warnings and errors, from your code and from the packages you use, go with every report unless you turn off **Capture Log Messages**. `BugSplatBreadcrumbs.BeforeAdd` can remove private text; see [Change or drop entries](#change-or-drop-entries).
+Breadcrumbs can contain personal data. Unity log warnings and errors, from your code and from the packages you use, go with every report unless you turn off **Capture Log Messages**. `BugSplatBreadcrumbs.BeforeAdd` can remove private text; see [Change or drop breadcrumbs](#change-or-drop-breadcrumbs).
 
-Breadcrumbs are a timeline of the moments before a crash. Each entry is either an event, recorded by the SDK or by your code, or a log message copied from Unity's log. With breadcrumbs on, the SDK keeps the most recent entries in memory, and sends them with each report as one file, `breadcrumbs.bsb`.
+Breadcrumbs are one timeline of what happened before the crash: events the SDK records on its own, Unity's log warnings and errors (added with category `log`), and breadcrumbs your code adds. With breadcrumbs on, the SDK keeps the latest 256 in memory, and sends them with each report as one file, `breadcrumbs.bsb`.
 
 ### Turn breadcrumbs on
 
@@ -101,12 +101,12 @@ Check **Capture Breadcrumbs** on your `BugSplatOptions` asset, or call `BugSplat
 
 While breadcrumbs are off, nothing is captured or attached, and their memory isn't allocated. A `BugSplat` constructed in code doesn't capture or attach breadcrumbs. Every client in the process shares the breadcrumbs, and the client from `BugSplat.Initialize` decides whether they are on and what is captured.
 
-### Automatic events
+### Automatic breadcrumbs
 
-With **Capture Breadcrumbs** on, the SDK records these events for you. Each has a checkbox on your `BugSplatOptions` asset, and each is on by default:
+With **Capture Breadcrumbs** on, the SDK adds these breadcrumbs for you. Each has a checkbox on your `BugSplatOptions` asset, and each is on by default:
 
-| Option | Events |
-| ------ | ------ |
+| Option | Breadcrumbs |
+| ------ | ----------- |
 | **Breadcrumbs For Scene Changes** | Scene loaded, scene unloaded, active scene changed |
 | **Breadcrumbs For Lifecycle** | Focus gained and lost, paused and resumed, quitting |
 | **Breadcrumbs For Low Memory** | Low memory warnings |
@@ -117,13 +117,13 @@ With **Capture Breadcrumbs** on, the SDK records these events for you. Each has 
 
 ### Log messages
 
-The SDK also copies messages from Unity's log, from your code and from the packages you use. **Capture Log Messages** turns them on and off, and **Minimum Log Level** sets the lowest level kept, `Warning` by default.
+The SDK also adds messages from Unity's log, from your code and from the packages you use, as breadcrumbs in the `log` category, each with the message's level. **Capture Log Messages** turns them on and off, and **Minimum Log Level** sets the lowest level kept, `Warning` by default.
 
-Log messages are kept apart from events, so a burst of log messages never pushes events out. With **Capture Log Messages** off, events are still kept.
+With **Capture Log Messages** off, the other breadcrumbs are still kept.
 
-### Add your own events
+### Add your own breadcrumbs
 
-For steps your log doesn't contain, add your own events from any thread:
+For steps your log doesn't contain, add your own breadcrumbs from any thread:
 
 ```csharp
 BugSplatBreadcrumbs.Add("Opened inventory");
@@ -131,18 +131,18 @@ BugSplatBreadcrumbs.Add("Purchase started", "store", BugSplatBreadcrumbLevel.Inf
     new Dictionary<string, string> { { "sku", "gems_100" } });
 ```
 
-Each entry has a message, a category, a level (`Debug`, `Info`, `Warning`, `Error`, or `Fatal`), and optional string data.
+Each breadcrumb has a message, a category, a level (`Debug`, `Info`, `Warning`, `Error`, or `Fatal`), and optional string data.
 
-`BugSplatBreadcrumbs.Add` does nothing while breadcrumbs are off, which includes the time before the SDK initializes, so the calls can stay in your code. When the same entry is added several times in a row, it is stored once with a count and the time of the last one, so a message logged every frame does not push the others out.
+`BugSplatBreadcrumbs.Add` does nothing while breadcrumbs are off, which includes the time before the SDK initializes, so the calls can stay in your code. When the same breadcrumb is added several times in a row, it is stored once with a count and the time of the last one, so a message logged every frame does not push the others out.
 
-### Change or drop entries
+### Change or drop breadcrumbs
 
-To change or drop an event or log message before it is stored, for example to remove private text, set `BugSplatBreadcrumbs.BeforeAdd`. The filter sees both kinds of entry, and `IsLogLine` says which kind it has. Return `false` to drop the entry; a filter that throws drops the entry too. The filter runs on the thread that added the event or logged the message, which for log messages can be any thread:
+To change or drop a breadcrumb before it is stored, for example to remove private text, set `BugSplatBreadcrumbs.BeforeAdd`. A message from Unity's log has the `Category` `"log"`. Return `false` to drop the breadcrumb; a filter that throws drops the breadcrumb too. The filter runs on the thread that added the breadcrumb or logged the message, which for log messages can be any thread:
 
 ```csharp
 BugSplatBreadcrumbs.BeforeAdd = entry =>
 {
-    if (entry.IsLogLine && entry.Message.Contains("password")) return false;
+    if (entry.Category == "log" && entry.Message.Contains("password")) return false;
     if (entry.Category == "store") entry.Data = null;
     return true;
 };
@@ -150,9 +150,9 @@ BugSplatBreadcrumbs.BeforeAdd = entry =>
 
 ### Memory and cost
 
-The SDK keeps the latest 128 events and the latest 256 log messages. Each one has an entry of 2,048 bytes, so the memory is about 790 KB, allocated once. A message too long for its entry is cut, and data that doesn't fit is left out.
+The SDK keeps the latest 256 breadcrumbs. Each one has an entry of 2,048 bytes, so the memory is about 512 KB, allocated once. A message too long for its entry is cut, and data that doesn't fit is left out.
 
-Adding an event or capturing a log message takes a few microseconds, and allocates no memory unless `BeforeAdd` is set.
+Adding a breadcrumb takes a few microseconds, and allocates no memory unless `BeforeAdd` is set.
 
 ### Which reports carry breadcrumbs
 
@@ -171,7 +171,7 @@ Native crash reporters read a file, so when one is on, the SDK keeps `breadcrumb
 
 On Android the file alternates between `BugSplatBreadcrumbsA` and `BugSplatBreadcrumbsB` folders from run to run, the way replay does. Alternating keeps the crashed run's file at the path that run registered, which is where bugsplat-android reads it at the next launch. [The replay file](#the-replay-file) explains why the file isn't moved aside.
 
-The file is mapped into memory, so adding an event does not write to disk. Where the file can't be mapped, a background thread writes it, and a native crash report can miss the entries added just before the crash.
+The file is mapped into memory, so adding a breadcrumb does not write to disk. Where the file can't be mapped, a background thread writes it, and a native crash report can miss the breadcrumbs added just before the crash.
 
 With breadcrumbs off, the SDK deletes a `breadcrumbs.bsb` that an earlier run left there, under the same rules as for [the replay file](#the-replay-file).
 
@@ -185,7 +185,7 @@ A package that reports crashes another way can attach the same frames and breadc
 | `bugsplat.GetReplaySnapshot()` | A copy of the blob, ready to attach as `replay.bsr`. The copy is taken between writes and loses no frame. |
 | `bugsplat.ReplayFilePath` | The file native crash reports attach, or null when there is none. |
 | `BugSplat.ReplayDirectoryOverride` | Set before the SDK initializes to keep that file in a different writable directory. |
-| `bugsplat.BreadcrumbsBuffer` and `bugsplat.BreadcrumbsBufferSize` | The breadcrumbs as one blob in native memory that never moves and is never freed while the process runs. A crash handler can copy it raw at any time; an entry torn by a write in progress fails its checksum and is skipped. |
+| `bugsplat.BreadcrumbsBuffer` and `bugsplat.BreadcrumbsBufferSize` | The breadcrumbs as one blob in native memory that never moves and is never freed while the process runs. A crash handler can copy it raw at any time; a breadcrumb torn by a write in progress fails its checksum and is skipped. |
 | `bugsplat.GetBreadcrumbsSnapshot()` | A copy of the blob, ready to attach as `breadcrumbs.bsb`. |
 | `bugsplat.BreadcrumbsFilePath` | The file native crash reports attach, or null when there is none. |
 | `BugSplat.BreadcrumbsDirectoryOverride` | Set before the SDK initializes to keep that file in a different writable directory. |
