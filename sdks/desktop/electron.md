@@ -380,7 +380,9 @@ init({
 
 ### Removing breadcrumbs
 
-Use `beforeAdd` to change or drop entries. It applies to every kind of report. `beforePost` receives `breadcrumbs.bsb` as an attachment and can remove it from JavaScript error, feedback, hang and process-gone reports. Native crash reports don't go through `beforePost`.
+`beforeAdd` runs once for each event and log message, when it is recorded. An event added before `init()` goes through it when `init()` turns breadcrumbs on. An entry that `beforeAdd` changes or drops is changed or missing in every report, native crash reports included.
+
+`beforePost` works on a whole report: it receives `breadcrumbs.bsb` as an attachment and can remove the file from JavaScript error, feedback, hang and process-gone reports. Native crash reports don't go through `beforePost`.
 
 ### Breadcrumbs on disk
 
