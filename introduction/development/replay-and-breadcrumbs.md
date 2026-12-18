@@ -35,7 +35,7 @@ Breadcrumbs are one timeline of what happened before the crash. They come from t
 
 Each breadcrumb has a message, a category, a level (debug, info, warning, error, or fatal), and optional data. A breadcrumb that repeats the one before it is kept once with a repeat count.
 
-The SDK keeps the latest 256 breadcrumbs, and attaches them to a report as one file, `breadcrumbs.bsb`.
+With the default settings, the SDK keeps the latest 256 breadcrumbs, and attaches them to a report as one file, `breadcrumbs.bsb`.
 
 ## Personal data
 
