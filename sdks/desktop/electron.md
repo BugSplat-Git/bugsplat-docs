@@ -81,6 +81,8 @@ Copy `node_modules/@bugsplat/electron/dist/renderer.global.js` next to your page
 Everything except `database` is optional. The most commonly used options are:
 
 ```typescript
+import { init } from '@bugsplat/electron';
+
 init({
     database: 'fred',
     application: 'my-electron-app',      // defaults to app.name
@@ -98,7 +100,7 @@ init({
 
 The [README](https://github.com/BugSplat-Git/bugsplat-electron#configuration) documents every option, including `native` (the `crashReporter.start` options), `preload`, `processGone`, `unresponsive` and `beforePost`. The two experimental hang options are described in [Experimental hang reports](#experimental-hangs).
 
-The client returned by `init` exposes the same API in the main process and in renderers:
+The client returned by `init` exposes the same API in the main process and in renderers. In this list `bugsplat` is that client, and each argument stands for a value of your own:
 
 ```typescript
 bugsplat.setAppKey(appKey);           // Additional metadata that can be queried via BugSplat's web application
@@ -184,6 +186,8 @@ protocol.handle('app', async (request) => {
 });
 ```
 
+`fileFor()` stands for your own function that maps the request URL to a file on disk. The README has a [complete example](https://github.com/BugSplat-Git/bugsplat-electron#renderer-hangs) that registers the scheme and serves the files.
+
 * If your renderer is built with React or Angular, keep using [@bugsplat/react](../web/react.md) or [bugsplat-ng](../web/angular.md) for component-tree errors. The renderer client is a `BugSplat` instance, so `@bugsplat/react`'s `ErrorBoundary` can reuse it via `scope={{ getClient }}`.
 
 ## Experimental hang reports 🧪 <a href="#experimental-hangs" id="experimental-hangs"></a>
@@ -191,6 +195,8 @@ protocol.handle('app', async (request) => {
 Two options report hangs that the default hang reports can't see. Both are off by default:
 
 ```typescript
+import { init } from '@bugsplat/electron';
+
 init({
     database: 'fred',
     experimentalNativeRendererHangs: true, // minidump of a renderer hung outside JavaScript
@@ -221,6 +227,202 @@ When the main process blocks, every window freezes and the main process can't re
 The watchdog works from `app.asar` and in bundled apps. Until the main process stalls, it costs one idle worker thread (about 11 MB).
 
 See the [README](https://github.com/BugSplat-Git/bugsplat-electron#readme) for the attributes these reports carry.
+
+## Replay (experimental) 🎞️ <a href="#replay" id="replay"></a>
+
+{% hint style="warning" %}
+**Replay records everything on screen.** It takes screenshots of your app's window, so it captures any text people type, including passwords, and anything else the window shows. Replay is off by default. Call `pauseReplay()` before a screen shows passwords, payment or account details, and `resumeReplay()` after it closes, or leave replay off.
+{% endhint %}
+
+Replay is experimental: its options and the `replay.bsr` format may change in a minor release of `@bugsplat/electron`.
+
+Replay shows what was on screen in the seconds before a crash. With `replay: true`, `@bugsplat/electron` takes a screenshot of the focused window once a second and keeps the last 20, scaled so the longer side is at most 640 pixels and saved as JPEG. Crash, error and hang reports carry them as one file, `replay.bsr`, and BugSplat plays them on the Crash page. Nothing is uploaded unless a report is sent, and feedback reports never carry screenshots.
+
+```typescript
+import { init } from '@bugsplat/electron';
+
+init({
+    database: 'fred',
+    replay: true,
+});
+```
+
+With replay on, a main-process native crash is reported the next time the app starts. Read [Native crashes with replay or breadcrumbs](#native-crash-uploads) before you turn replay on.
+
+### Pausing replay
+
+Call `pauseReplay()` from the main process or from a renderer while a screen shows passwords, chat, account or payment details, and `resumeReplay()` when it closes. No screenshots are taken while replay is paused. Screenshots taken before the pause are kept and still go with the next report.
+
+Both are methods of the client that `init()` returns. A renderer calls `init()` once, as shown in [Renderer](#renderer): keep the client that call returns. In a renderer both methods return a promise:
+
+```typescript
+import { init } from '@bugsplat/electron/renderer';
+
+// Your renderer's one init() call, now keeping the client it returns.
+const bugsplat = init();
+
+async function signIn() {
+    await bugsplat.pauseReplay();
+    // ...show the sign-in form and wait for it to close...
+    await bugsplat.resumeReplay();
+}
+```
+
+Code elsewhere in the same renderer gets that client from `getClient()`, also exported by `@bugsplat/electron/renderer`. `getClient()` returns `null` until `init()` has run.
+
+### Replay options
+
+Pass an object in place of `true` to change how screenshots are taken:
+
+```typescript
+import { init } from '@bugsplat/electron';
+
+init({
+    database: 'fred',
+    replay: { intervalMs: 2000, frameCount: 30 },
+});
+```
+
+| Option           | Default | Description                                                                                                                                            |
+| ---------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `intervalMs`     | `1000`  | Milliseconds between screenshots, from 100 to 60,000.                                                                                                  |
+| `frameCount`     | `20`    | Screenshots kept, up to 120. The newest replaces the oldest.                                                                                           |
+| `slotCapacityKB` | `96`    | Space for one screenshot, in KB, from 4 to 1024. A screenshot that doesn't fit is saved again at JPEG quality 30, and skipped if it still doesn't fit. |
+| `maxSize`        | `640`   | Screenshots are scaled so their longer side is at most this many pixels, from 64 to 4096, and saved as JPEG at quality 60.                             |
+
+The screenshots take frame count times slot capacity of memory, about 1.9 MB with the defaults, and the same space on disk. That total is capped at 16 MB, so fewer screenshots are kept when frame count times slot capacity would be larger.
+
+### How screenshots are taken
+
+The main process calls `webContents.capturePage()` on the focused window, or on the window that was focused last while the app is in the background. Failing both, it uses any visible window. It skips:
+
+* hidden and minimized windows,
+* a screenshot identical to the previous one, and
+* a window whose page is busy running JavaScript, so a hung page is still reported as unresponsive.
+
+Each screenshot is scaled, saved as JPEG and written into its slot in `<userData>/bugsplat/runs/<run id>/replay/replay.bsr`, so the screenshots are on disk when the main process crashes.
+
+### Which reports carry screenshots
+
+* JavaScript errors in the main process and in renderers, `post()` calls, renderer hangs, main-process hangs and process-gone reports, on every platform. `beforePost` receives `replay.bsr` as an attachment and can remove it. One exception: while `@bugsplat/electron` uploads minidumps itself, the process-gone report for a `crashed` or `oom` exit carries no screenshots, because that crash's minidump carries them.
+* A main-process hang report posted at the next launch carries the screenshots of the run that hung, found by that run's id.
+* Native crashes (minidumps) of the main, renderer, GPU and utility processes, as described in [Native crashes with replay or breadcrumbs](#native-crash-uploads).
+
+## Breadcrumbs (experimental) 🍞 <a href="#breadcrumbs" id="breadcrumbs"></a>
+
+Breadcrumbs are one timeline of what happened before the crash: events `@bugsplat/electron` records on its own, your app's console warnings and errors (added with category `log`), and breadcrumbs your code adds. Breadcrumbs are experimental and off by default: their options and the `breadcrumbs.bsb` format may change in a minor release of `@bugsplat/electron`.
+
+{% hint style="warning" %}
+**Console messages can contain personal data.** They are your app's console warnings and errors, so they carry whatever your code logs: email addresses, file paths, request details. To leave them out and keep the other breadcrumbs, set `breadcrumbs: { automatic: { console: false } }`.
+{% endhint %}
+
+With `breadcrumbs: true`, `@bugsplat/electron` keeps the latest 256 breadcrumbs. The crash, error, hang and feedback reports it sends carry them as one file, `breadcrumbs.bsb`. One report goes without it: while `@bugsplat/electron` uploads minidumps itself, the process-gone report for a `crashed` or `oom` exit carries no breadcrumbs, because that crash's minidump carries them. Breadcrumbs work with or without replay. When both are on, breadcrumbs and screenshots share one clock, so they line up in time.
+
+```typescript
+import { addBreadcrumb, init } from '@bugsplat/electron';
+
+init({
+    database: 'fred',
+    breadcrumbs: true,
+});
+
+addBreadcrumb('Opened settings', { category: 'ui', data: { tab: 'privacy' } });
+```
+
+With breadcrumbs on, a main-process native crash is reported the next time the app starts. Read [Native crashes with replay or breadcrumbs](#native-crash-uploads) before you turn breadcrumbs on.
+
+### Adding breadcrumbs
+
+To add a breadcrumb of your own, call `addBreadcrumb()` from the main process, before or after `init()`, or from a renderer:
+
+```typescript
+import { addBreadcrumb } from '@bugsplat/electron/renderer';
+
+addBreadcrumb('Checkout started', { level: 'info', data: { items: 3 } });
+```
+
+* While breadcrumbs are off, `addBreadcrumb()` does nothing and throws no error, so the calls can stay in your code. Breadcrumbs added before `init()` are dropped if `init()` doesn't turn breadcrumbs on.
+* `level` is `debug`, `info` (the default), `warning`, `error` or `fatal`. `data` holds strings, numbers and booleans.
+* The category, message and data of one breadcrumb are kept to 2,008 bytes of UTF-8 together (a 2,048-byte slot less its 40-byte header), and the category is cut to 64 bytes. A longer message is cut at a character boundary and marked truncated, and its data is dropped.
+* A breadcrumb that repeats the breadcrumb before it is counted and is not added again. A repeated console message is counted the same way.
+* Renderer breadcrumbs reach the main process through the `@bugsplat/electron` preload, from pages that pass `trustSender`. With `nodeIntegration: true` and no preload, they go over `ipcRenderer` once the page has called the renderer `init()`. A page with neither way to reach the main process can't add breadcrumbs, and its calls are ignored.
+
+### Automatic breadcrumbs <a href="#automatic-breadcrumbs" id="automatic-breadcrumbs"></a>
+
+With breadcrumbs on, `@bugsplat/electron` adds these breadcrumbs for you. Each source has its own switch under `automatic`, and every switch is on unless you turn it off:
+
+| Switch       | Category     | What it adds a breadcrumb for                                                                                                      |
+| ------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation` | `navigation` | Pages that fail to load.                                                                                                           |
+| `window`     | `window`     | Windows created, closed, focused, blurred, full screen, unresponsive and responsive.                                               |
+| `process`    | `process`    | Renderer and child processes that go away.                                                                                         |
+| `lifecycle`  | `lifecycle`  | Suspend, resume, screen lock and unlock, and quit.                                                                                 |
+| `network`    | `network`    | Failed requests. See [Network breadcrumbs](#network-breadcrumbs).                                                                  |
+| `update`     | `update`     | Events from Electron's `autoUpdater`.                                                                                              |
+| `error`      | `error`      | Each error report `@bugsplat/electron` sends.                                                                                      |
+| `console`    | `log`        | Console messages from renderers and from the main process, at `logLevel` and above. `process` in the data is `renderer` or `main`. |
+
+Clicks, typing and page changes are not recorded.
+
+### Network breadcrumbs <a href="#network-breadcrumbs" id="network-breadcrumbs"></a>
+
+`@bugsplat/electron` adds a breadcrumb for each request that fails: a response with status 400 or above, or a request that never gets a response. Aborted requests and successful ones are not recorded. Each breadcrumb keeps the method, the URL without credentials, query string or fragment, the status or the error message, and the API that made the request. Headers and bodies are never read.
+
+These requests are covered:
+
+* In the main process, `net.fetch()` and `net.request()`. `init()` wraps both, and your code gets back exactly what Electron returns. The report uploads `@bugsplat/electron` makes are not recorded.
+* In a renderer, `fetch()` and `XMLHttpRequest` from pages that call `init()` from `@bugsplat/electron/renderer`. That `init()` installs the wrappers, so requests made before it are not recorded.
+
+These requests are not covered: requests from pages that don't load the renderer entry, resource loads (images, scripts, stylesheets), Node's `http`, `https` and global `fetch` in the main process, and `session.fetch()`. A page that fails to load still shows up under `navigation`.
+
+### Breadcrumbs options
+
+Pass an object in place of `true` to choose what is kept:
+
+```typescript
+import { init } from '@bugsplat/electron';
+
+init({
+    database: 'fred',
+    breadcrumbs: {
+        logLevel: 'error',
+        automatic: { network: false },
+        beforeAdd: (breadcrumb) => (breadcrumb.message.includes('token') ? null : breadcrumb),
+    },
+});
+```
+
+| Option      | Default   | Description                                                                                                                                                             |
+| ----------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`   | `true`    | `true` when you pass an options object. `false` (or `breadcrumbs: false`) keeps nothing.                                                                                |
+| `automatic` | all on    | One switch per source in [Automatic breadcrumbs](#automatic-breadcrumbs).                                                                                               |
+| `logLevel`  | `warning` | Lowest console level kept as a breadcrumb.                                                                                                                              |
+| `beforeAdd` |           | Receives each breadcrumb and returns it, changed or not, or `null` to drop it. A console message has the category `log`. A breadcrumb is dropped if `beforeAdd` throws. |
+
+### Removing breadcrumbs
+
+`beforeAdd` runs once for each breadcrumb, when it is recorded. A breadcrumb added before `init()` goes through it when `init()` turns breadcrumbs on. A breadcrumb that `beforeAdd` changes or drops is changed or missing in every report, native crash reports included.
+
+`beforePost` works on a whole report: it receives `breadcrumbs.bsb` as an attachment and can remove the file from JavaScript error, feedback, hang and process-gone reports. Native crash reports don't go through `beforePost`.
+
+### Breadcrumbs on disk
+
+The main process keeps breadcrumbs in memory and also writes them to a `bugsplat` folder inside the app's `userData` folder, so a main-process crash doesn't lose them. A main-process crash report, sent at the next launch, carries the breadcrumbs that were on disk when the process crashed, so it can miss the ones added just before the crash. A renderer, GPU or utility process crash report carries the breadcrumbs recorded up to the crash.
+
+## Native crashes with replay or breadcrumbs 📤 <a href="#native-crash-uploads" id="native-crash-uploads"></a>
+
+{% hint style="warning" %}
+**With replay or breadcrumbs on, a main-process native crash is reported at the next launch, not when it happens.** If the app is never opened again, that crash is never reported. Renderer, GPU and utility process crashes are still sent right away. To have Crashpad upload every native crash right away, without screenshots or breadcrumbs, leave both off, which is the default.
+{% endhint %}
+
+Electron's `crashReporter` can't attach files to a minidump, so with replay or breadcrumbs on, `@bugsplat/electron` uploads minidumps itself. It starts `crashReporter` with `uploadToServer: false` and a crash dump folder of its own (`bugsplat-replay` inside `app.getPath('crashDumps')`), and posts each minidump to the same URL and with the same fields Crashpad would have used. With `native: false` or `native.uploadToServer: false`, no native crash is uploaded.
+
+* **Renderer, GPU and utility process crashes** are sent as soon as the minidump is written, with the screenshots and breadcrumbs up to the crash.
+* **Main-process crashes** are sent at the next launch, a few seconds after the app is ready, with the crashed run's screenshots and breadcrumbs.
+* **Retries:** a minidump that fails to upload is tried again at later launches, in at most 5 runs of the app. At most 5 minidumps from earlier runs are sent per launch, newest first, and minidumps older than 7 days are not sent.
+* **`native.rateLimit: true`** keeps its meaning: at most one upload is attempted an hour, as with Crashpad, and a minidump that comes up within the hour is not sent. If two copies of the app try at the same moment, both can attempt an upload.
+* **`beforePost`** doesn't see native crashes, as with Crashpad's own upload.
+* **Several copies of the app** can run at the same time. If two copies start together after a crash, both can send that crash, and BugSplat then receives it twice.
 
 ## Symbols and source maps 🗺️
 
