@@ -5,7 +5,7 @@ BugSplat for Windows can attach two files to a report that show what happened be
 * **Breadcrumbs** are one timeline of what happened before the report. Your code adds each breadcrumb.
 * **Replay** is the last frames your application showed. Your application captures the frames and passes them to BugSplat.
 
-Both are off by default, and they work with or without each other. If your application deletes its `BugSplat` object and creates another, turn them on again. BugSplat keeps them in memory, writes nothing to disk while your application runs, and uploads nothing unless a report is sent. They go with crash reports, hang reports, XML reports, and feedback.
+Both are off by default, and they work with or without each other. Create one `BugSplat` object and keep it for as long as your application runs: both belong to that object. BugSplat keeps them in memory, writes nothing to disk while your application runs, and uploads nothing unless a report is sent. They go with crash reports, hang reports, XML reports, and feedback.
 
 {% hint style="warning" %}
 **Breadcrumbs and replay can contain personal data.** Breadcrumbs are copied as they are, including any log messages you add. Frames show whatever your application captured. Read [Keep personal data out](#keep-personal-data-out) before you turn either one on.
