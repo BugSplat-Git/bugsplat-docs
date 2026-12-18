@@ -148,7 +148,7 @@ BugSplatBreadcrumbs.BeforeAdd = entry =>
 
 ### Cost
 
-Adding a breadcrumb or capturing a log message takes a few microseconds, and allocates no memory unless `BeforeAdd` is set. The breadcrumbs take about 768 KB of memory, allocated once.
+Adding a breadcrumb or capturing a log message takes a few microseconds, and allocates no memory unless `BeforeAdd` is set. The breadcrumbs take about 790 KB of memory, allocated once.
 
 ### Which reports carry breadcrumbs
 
