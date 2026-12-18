@@ -46,13 +46,13 @@ UBugSplatReplay::Resume();
 
 The defaults keep 20 frames, one per second, scaled so the long edge is at most 640 px, at JPEG quality 60. Each frame has 96 KiB reserved, which comes to about 1.9 MiB in total. You can change each value in the `Replay (Experimental)` section:
 
-| Setting                 | Default | Range      | What it sets |
-| ----------------------- | ------- | ---------- | ------------ |
+| Setting                 | Default | Range         | What it sets |
+| ----------------------- | ------- | ------------- | ------------ |
 | `Frame Interval (ms)`   | 1000    | 100 to 60,000 | Milliseconds between frames |
-| `Frames Kept`           | 20      | 1 to 120   | Number of frames in the replay buffer |
-| `Frame Slot Size (KiB)` | 96      | 4 to 1024  | Space reserved for each JPEG frame |
-| `Max Frame Size (px)`   | 640     | 64 to 4096 | Frames are scaled down so their long edge is at most this many pixels |
-| `JPEG Quality`          | 60      | 1 to 100   | JPEG quality of the frames |
+| `Frames Kept`           | 20      | 1 to 120      | Number of frames in the replay buffer |
+| `Frame Slot Size (KiB)` | 96      | 4 to 1024     | Space reserved for each JPEG frame |
+| `Max Frame Size (px)`   | 640     | 64 to 4096    | Frames are scaled down so their long edge is at most this many pixels |
+| `JPEG Quality`          | 60      | 1 to 100      | JPEG quality of the frames |
 
 A frame larger than its slot is re-encoded once at lower quality, and dropped if it still doesn't fit. The buffer is capped at 16 MiB, so fewer frames are kept when `Frames Kept` times `Frame Slot Size (KiB)` is larger.
 
@@ -74,9 +74,9 @@ Breadcrumbs can contain personal data. Log messages, network errors, and ensure 
 
 Breadcrumbs are one timeline of what happened before the crash: events the plugin records on its own, your game's log warnings and errors (added with category `log`), and breadcrumbs your code adds.
 
-With breadcrumbs on, the plugin keeps the latest 256 breadcrumbs in a fixed buffer in memory, and adds the buffer to crash reports as one attachment, `breadcrumbs.bsb`. `Breadcrumb Slots` changes how many are kept, from 1 to 2,047. Each breadcrumb takes 2 KiB, so the default of 256 uses 512 KiB.
+With breadcrumbs on, the plugin keeps the latest 256 breadcrumbs in a fixed 512 KiB buffer in memory, and adds the buffer to crash reports as one attachment, `breadcrumbs.bsb`.
 
-Where the breadcrumb file is memory-mapped, the buffer moves into the file and the memory it used before stays allocated, so breadcrumbs use about twice that much, 1 MiB with the default. The plugin maps the file on Android with Unreal Engine 5.6 and newer.
+Where the breadcrumb file is memory-mapped, the buffer moves into the file and the memory it used before stays allocated, so breadcrumbs use about 1 MiB. The plugin maps the file on Android with Unreal Engine 5.6 and newer.
 
 ### Turn breadcrumbs on
 
@@ -165,6 +165,6 @@ If your game handles crashes itself, you can copy the replay and the breadcrumbs
 | `SetDirectory` | Chooses the directory `EnableFile` writes to. |
 | `FlushFile` | Brings the file up to date. Call it from your crash handler where the file isn't memory-mapped. The plugin then leaves the file alone until it has been moved away or 10 seconds have passed, so your handler can collect it. |
 
-On Unreal Engine 5.6 and newer, except on Windows, the file from `EnableFile` is memory-mapped and always current. The memory the buffer used before it moved into the mapping stays allocated, because a crash handler may still hold its address, so breadcrumbs then use about twice `GetBufferSize`, or about 1 MiB with the default `Breadcrumb Slots`. Elsewhere the file trails the buffer by about 50 ms, until you call `FlushFile`.
+On Unreal Engine 5.6 and newer, except on Windows, the file from `EnableFile` is memory-mapped and always current. The memory the buffer used before it moved into the mapping stays allocated, because a crash handler may still hold its address, so breadcrumbs then use about twice `GetBufferSize`, or about 1 MiB. Elsewhere the file trails the buffer by about 50 ms, until you call `FlushFile`.
 
 Every breadcrumb helper respects `Enable Breadcrumbs`, even when called before the plugin's modules have started.

@@ -119,7 +119,7 @@ The Replay line and the Breadcrumbs section are experimental and may change. Bre
 
 Returns the screenshot frames of a crash report's [replay](../../replay-and-breadcrumbs.md) as JPEG images, oldest first, so your assistant can look at what was on screen before the crash. The Replay line of [`get-report`](#get-report) says whether a report has a replay.
 
-The result lists the frames, each with its index (0 is the oldest), the time it was captured, and its size. The images follow in the same order. Frames come a page at a time, and the last line says which `start` to ask for next. When the tool has no frames to return, the result gives the reason.
+The result lists the frames, each with its index (0 is the oldest), the time it was captured, and its size. The images follow in the same order. Frames come a page at a time, and the last line says which `start` to ask for next. When the tool can't read any frames from a report, the result is one line of text, `no frames` and the cause, with no images.
 
 This tool is experimental and may change. The frames are screenshots of the app, so they can contain personal data.
 
