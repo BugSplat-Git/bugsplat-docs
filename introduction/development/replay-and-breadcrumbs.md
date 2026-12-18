@@ -19,7 +19,7 @@ Replay and breadcrumbs are experimental. The SDK settings and APIs, the `replay.
 
 The SDK keeps both on the device while your app runs, and nothing is uploaded unless a report is sent. Replay and breadcrumbs work with or without each other. When both are on, they are timed by the same clock, so each breadcrumb lines up with the frame that was on screen when it was recorded.
 
-The pages in [Supported SDKs](#supported-sdks) list each SDK's settings, the breadcrumbs it adds for you, and which reports carry the files.
+The pages in [Supported SDKs](#supported-sdks) list each SDK's settings, the breadcrumbs it adds for you, and which reports carry the files. BugSplat for Windows works differently from the others: it doesn't take screenshots or add breadcrumbs on its own. Your application passes it the frames and the breadcrumbs.
 
 ### Replay
 
@@ -44,7 +44,7 @@ A replay is a series of screenshots, so it shows whatever your app had on screen
 Before you turn either feature on:
 
 * **Pause replay on private screens.** Find the screens that show or collect personal data, and pause replay while they are open. No frames are captured while replay is paused, and the frames captured before the pause are kept.
-* **Filter breadcrumbs.** Each SDK can call a function of yours before it keeps a breadcrumb. Your function can change the breadcrumb or drop it.
+* **Filter breadcrumbs.** The Unreal Engine, Unity, and Electron SDKs can call a function of yours before they keep a breadcrumb. Your function can change the breadcrumb or drop it.
 * **Turn off log messages.** If you aren't sure what your app and its libraries log, leave log messages out and keep the other breadcrumbs.
 
 | SDK           | Pause and resume replay | Filter breadcrumbs | Turn off log messages |
@@ -52,6 +52,7 @@ Before you turn either feature on:
 | Unreal Engine | `UBugSplatReplay::Pause()` and `UBugSplatReplay::Resume()`, or the `Pause BugSplat Replay` and `Resume BugSplat Replay` Blueprint nodes | Bind `FBugSplatBreadcrumbs::OnBeforeAdd` | Clear `Log Lines` in the BugSplat project settings |
 | Unity         | `BugSplat.Instance.PauseReplay()` and `BugSplat.Instance.ResumeReplay()` | Set `BugSplatBreadcrumbs.BeforeAdd` | Uncheck **Capture Log Messages** on your options asset |
 | Electron      | `pauseReplay()` and `resumeReplay()` | Set the `beforeAdd` option of `breadcrumbs` | Set `breadcrumbs: { automatic: { console: false } }` |
+| Windows (C++) | Stop calling `ReplayAddFrame` | Check each breadcrumb in your code before you add it | Log messages are only there if your code adds them |
 
 ## What the Crash page shows
 
@@ -138,3 +139,4 @@ In an assistant that shows MCP Apps views, such as Claude or ChatGPT, `get-repor
 | BugSplat Unreal Engine plugin | Yes | Yes | Attached to reports from Windows, macOS, Linux, Android, and iOS. The engine version each platform needs is on the setup page. | [Unreal Replay and Breadcrumbs](../../sdks/game-development/unreal-engine/replay-and-breadcrumbs.md) |
 | BugSplat Unity SDK | Yes | Yes | Replay runs on player targets that support asynchronous GPU readback, which leaves out WebGL. Breadcrumbs work on every platform. | [Unity Replay and Breadcrumbs](../../sdks/game-development/unity/replay-and-breadcrumbs.md) |
 | BugSplat Electron SDK | Yes | Yes | Replay takes screenshots of the focused window. With replay or breadcrumbs on, a native crash of the main process is reported the next time the app starts. | [Replay](../../sdks/desktop/electron.md#replay) and [Breadcrumbs](../../sdks/desktop/electron.md#breadcrumbs) |
+| BugSplat for Windows | Yes | Yes | Your application captures the frames and adds the breadcrumbs. | [Windows Replay and Breadcrumbs](../../sdks/desktop/windows/replay-and-breadcrumbs.md) |
