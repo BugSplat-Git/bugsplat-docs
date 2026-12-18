@@ -77,6 +77,32 @@ Every option below is a field on the `BugSplatOptions` asset, edited in **Edit >
 
 `PersistentDataFileAttachmentPaths` entries are relative to `Application.persistentDataPath`, so write `logs/session.log`, not `/Users/you/Desktop/session.log`. An absolute path is skipped with a warning: a path from the machine that authored the options asset would not exist on a teammate's machine, in CI, or on a player's device.
 
+#### Breadcrumbs (experimental) <a href="#breadcrumb-options" id="breadcrumb-options"></a>
+
+| Option                        | Description |
+| ----------------------------- | ----------- |
+| `CaptureBreadcrumbs`          | Experimental. Keep the most recent breadcrumbs and Unity log messages in memory and attach them to crash, hang, error, and feedback reports. They can contain personal data. `false` by default; the other breadcrumb and log message options below apply only when it is on. See [Breadcrumbs](replay-and-breadcrumbs.md#breadcrumbs). |
+| `BreadcrumbsForSceneChanges`  | Add a breadcrumb when a scene is loaded or unloaded, or the active scene changes. `true` by default. |
+| `BreadcrumbsForLifecycle`     | Add a breadcrumb on focus, pause, resume, and quit. `true` by default. |
+| `BreadcrumbsForLowMemory`     | Add a breadcrumb on a low memory warning. `true` by default. |
+| `BreadcrumbsForScreenChanges` | Add a breadcrumb when the resolution, full screen mode, or orientation changes. `true` by default. |
+| `BreadcrumbsForSlowFrames`    | Add a breadcrumb for a frame longer than `SlowFrameThresholdMs`, at most one every 5 seconds. `true` by default. |
+| `SlowFrameThresholdMs`        | How long a frame takes before it counts as slow. `500` by default, minimum `50`. |
+| `BreadcrumbsForReachability`  | Add a breadcrumb when network reachability changes. `true` by default. |
+| `BreadcrumbsForReports`       | Add a breadcrumb for each C# exception report BugSplat sends, with the exception's type, and its message if your code sent it with `Post`. `true` by default. |
+| `CaptureLogMessages`          | Keep Unity log messages at or above `MinimumLogLevel` with the breadcrumbs. `true` by default. They can contain personal data: turn this off to leave them out, or remove private text with `BugSplatBreadcrumbs.BeforeAdd`. |
+| `MinimumLogLevel`             | The lowest level of Unity log message kept. `Warning` by default. |
+
+#### Replay (experimental) <a href="#replay-options" id="replay-options"></a>
+
+| Option                 | Description |
+| ---------------------- | ----------- |
+| `CaptureReplay`        | Experimental. Keep the last few seconds of low frame rate screenshots in memory and attach them to crash, hang, and error reports. They show everything on the screen, including personal data. `false` by default. See [Replay](replay-and-breadcrumbs.md#replay). |
+| `ReplayIntervalMs`     | Milliseconds between replay frames. `1000` by default, minimum `100`. |
+| `ReplayFrameCount`     | How many replay frames to keep. `20` by default, between `1` and `120`. |
+| `ReplaySlotCapacityKB` | Room for one frame in KiB. `96` by default, between `4` and `1024`. A frame that doesn't fit is encoded again at lower quality, then skipped. Frame count times slot capacity stays under 16 MiB, so fewer frames are kept when it wouldn't. |
+| `ReplayMaxSize`        | Longest edge of a replay frame in pixels. `640` by default. |
+
 #### Windows
 
 | Option                              | Description |
@@ -142,7 +168,7 @@ bugsplat.AttachNativeLogFile("/path/to/support.log");
 bugsplat.DetachNativeLogFile("/path/to/support.log");
 ```
 
-Attaching is **additive and idempotent**. Every attached file is included in a native report, attaching one file never displaces another, and attaching the same file twice attaches it once. Paths are resolved to full paths before they are compared — case-insensitively on Windows. `DetachNativeLogFile` removes one file and leaves the rest attached. Multiple native attachments are supported on Windows, macOS, iOS, and Android; on macOS and iOS each attachment is truncated to its last 10 MB.
+Attaching is **additive and idempotent**. Every attached file is included in a native report, attaching one file never displaces another, and attaching the same file twice attaches it once. Paths are resolved to full paths before they are compared — case-insensitively on Windows. `DetachNativeLogFile` removes one file and leaves the rest attached. Multiple native attachments are supported on Windows, macOS, iOS, and Android. On macOS and iOS a file attached with `AttachNativeLogFile`, including `Player.log`, is truncated to its last 10 MB; other files, such as `PersistentDataFileAttachmentPaths` and the replay, are attached whole.
 
 {% hint style="warning" %}
 **Register native attachments during initialization.** On macOS and iOS a crash report is uploaded at the *next* launch, and BugSplat asks for that report's attachments then, in a fresh process. A path registered part-way through a session is not remembered across the crash, so it never reaches the report. `PersistentDataFileAttachmentPaths` is applied on every launch and is unaffected by this. On Windows and Android the handler captures attachments at crash time, so `AttachNativeLogFile` takes effect whenever you call it.

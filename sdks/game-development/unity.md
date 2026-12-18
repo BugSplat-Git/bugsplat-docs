@@ -230,6 +230,15 @@ A `Task` that faults with nobody awaiting it never writes to the Unity log at al
 
 This is on by default. Uncheck **Capture Unobserved Task Exceptions** on your options asset to disable it. The runtime raises this event only when a garbage collection notices the faulted `Task`, so reports arrive well after the failure, and a `Task` that is never collected is never reported. BugSplat does **not** call `SetObserved()` on these, so reporting never changes what your project does with the exception.
 
+#### Replay and Breadcrumbs (experimental)
+
+Two experimental options, both off by default, attach what happened before a crash to your reports:
+
+* **Replay.** With `CaptureReplay` on, the last 20 seconds of low frame rate screenshots are kept in memory and attached to crash, hang, and error reports as one `replay.bsr` file. The screenshots show everything on the screen, including personal data, so pause replay on private screens.
+* **Breadcrumbs.** With `CaptureBreadcrumbs` on, the most recent events, your own notes from `BugSplatBreadcrumbs.Add`, and Unity log warnings and errors are kept in memory and attached to crash, hang, error, and feedback reports as one `breadcrumbs.bsb` file. They can contain personal data, log messages above all.
+
+See [Replay and Breadcrumbs](unity/replay-and-breadcrumbs.md) for setup, the privacy controls, and which reports carry each file.
+
 #### User Feedback
 
 In addition to crash reporting, BugSplat supports collecting non-crashing [user feedback](../../introduction/development/web-services/user-feedback.md) such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, and reports with the same group are listed together as one crash group.
@@ -355,6 +364,7 @@ What BugSplat captures on each platform:
 | [macOS](unity/macos.md)                          | Native crash reporting, dSYM upload, attachments, hang detection                                              |
 | [iOS](unity/ios.md)                              | Native crash reporting, dSYM upload, attachments, hang detection                                              |
 | [Android](unity/android.md)                      | Native crash reporting, player settings, `symbols.zip`, ANR reporting                                         |
+| [Replay and Breadcrumbs](unity/replay-and-breadcrumbs.md) | Experimental: screenshots of the seconds before a crash, breadcrumbs and log messages, and their privacy controls |
 | [Symbol Upload](unity/symbol-upload.md)          | Credentials, where they resolve from, environment variables                                                   |
 | [Scripted Setup](unity/automation.md)            | Configuring BugSplat without the Editor UI, for scripts, CI, and AI agents                                    |
 | [Options Reference](unity/api.md)                | Initialization, every `BugSplatOptions` field, `Player.log` and privacy, native attachments                   |
