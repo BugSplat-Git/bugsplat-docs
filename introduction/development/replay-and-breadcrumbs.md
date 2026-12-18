@@ -135,6 +135,6 @@ In an assistant that shows MCP Apps views, such as Claude or ChatGPT, `get-repor
 
 | SDK | Replay | Breadcrumbs | Notes | Setup |
 | --- | ------ | ----------- | ----- | ----- |
-| BugSplat Unreal Engine plugin | Yes | Yes | Attached to reports from Windows, macOS, Linux, and Android. The engine version each platform needs is on the setup page. Reports from iOS don't carry the files. | [Unreal Replay and Breadcrumbs](../../sdks/game-development/unreal-engine/replay-and-breadcrumbs.md) |
+| BugSplat Unreal Engine plugin | Yes | Yes | Attached to reports from Windows, macOS, Linux, Android, and iOS. The engine version each platform needs is on the setup page. | [Unreal Replay and Breadcrumbs](../../sdks/game-development/unreal-engine/replay-and-breadcrumbs.md) |
 | BugSplat Unity SDK | Yes | Yes | Replay runs on player targets that support asynchronous GPU readback, which leaves out WebGL. Breadcrumbs work on every platform. | [Unity Replay and Breadcrumbs](../../sdks/game-development/unity/replay-and-breadcrumbs.md) |
 | BugSplat Electron SDK | Yes | Yes | Replay takes screenshots of the focused window. With replay or breadcrumbs on, a native crash of the main process is reported the next time the app starts. | [Replay](../../sdks/desktop/electron.md#replay) and [Breadcrumbs](../../sdks/desktop/electron.md#breadcrumbs) |
