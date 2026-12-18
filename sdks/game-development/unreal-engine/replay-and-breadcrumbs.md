@@ -66,13 +66,15 @@ Replay doesn't record in the editor, or while HDR output is enabled.
 
 By default the replay is added to crash reports only, and reports for non-fatal [ensures](unreal-assert-check-and-ensure-reporting.md) go without it. Select `Include On Ensures` in the `Replay (Experimental)` section to add the replay to ensure reports too, at most once every 30 seconds. Writing the replay briefly blocks the thread that hit the ensure.
 
-`Include On Ensures` applies to Unreal Engine 5.8 and newer. On Windows with Unreal Engine 5.6 and 5.7, the engine moves the replay file into ensure reports itself; see [How replay and breadcrumbs reach the crash report](#how-replay-and-breadcrumbs-reach-the-crash-report).
+`Include On Ensures` applies to Unreal Engine 5.8 and newer. On Windows with Unreal Engine 5.6 and 5.7, the engine moves the replay file into ensure reports itself, as described in [How replay and breadcrumbs reach the crash report](#how-replay-and-breadcrumbs-reach-the-crash-report). The plugin writes the replay file again with the next captured frame, or when a crash is handled, so a crash after an ensure still carries the replay, even while replay is paused.
 
 ## Breadcrumbs
 
 Breadcrumbs can contain personal data. Log lines, network errors, and ensure messages are copied as they are, and they can include player names, IP addresses, or file paths.
 
 With breadcrumbs on, the plugin keeps the latest 128 breadcrumbs and 256 log lines in a fixed 768 KiB buffer in memory, and adds the buffer to crash reports as one attachment, `breadcrumbs.bsb`.
+
+Where the breadcrumb file is memory-mapped, the buffer moves into the file and the memory it used before stays allocated, so breadcrumbs use about 1.5 MiB. The plugin maps the file on Android with Unreal Engine 5.6 and newer.
 
 ### Turn breadcrumbs on
 
@@ -161,6 +163,6 @@ If your game handles crashes itself, you can copy the replay and the breadcrumbs
 | `SetDirectory` | Chooses the directory `EnableFile` writes to. |
 | `FlushFile` | Brings the file up to date. Call it from your crash handler where the file isn't memory-mapped. |
 
-On Unreal Engine 5.6 and newer, except on Windows, the file from `EnableFile` is memory-mapped and always current. Elsewhere the file trails the buffer by about 50 ms, until you call `FlushFile`.
+On Unreal Engine 5.6 and newer, except on Windows, the file from `EnableFile` is memory-mapped and always current. The memory the buffer used before it moved into the mapping stays allocated, because a crash handler may still hold its address, so breadcrumbs then use about twice `GetBufferSize`, or about 1.5 MiB. Elsewhere the file trails the buffer by about 50 ms, until you call `FlushFile`.
 
 Every breadcrumb helper respects `Enable Breadcrumbs`, even when called before the plugin's modules have started.
