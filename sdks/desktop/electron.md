@@ -316,7 +316,7 @@ Breadcrumbs are one timeline of what happened before the crash: events `@bugspla
 **Console messages can contain personal data.** They are your app's console warnings and errors, so they carry whatever your code logs: email addresses, file paths, request details. To leave them out and keep the other breadcrumbs, set `breadcrumbs: { automatic: { console: false } }`.
 {% endhint %}
 
-With `breadcrumbs: true`, `@bugsplat/electron` keeps the latest 256 breadcrumbs. The crash, error, hang and feedback reports it sends carry them as one file, `breadcrumbs.bsb`, the same format the BugSplat Unity and Unreal SDKs use. Two reports go without it, both described in [Native crashes with replay or breadcrumbs](#native-crash-uploads): the process-gone report for a crash whose minidump carries the breadcrumbs, and a minidump that names no run. Breadcrumbs work with or without replay. When both are on, breadcrumbs and screenshots share one clock, so they line up in time.
+With `breadcrumbs: true`, `@bugsplat/electron` keeps the latest 256 breadcrumbs. The crash, error, hang and feedback reports it sends carry them as one file, `breadcrumbs.bsb`, the same format the BugSplat Unity and Unreal SDKs use. One report goes without it: while `@bugsplat/electron` uploads minidumps itself, the process-gone report for a `crashed` or `oom` exit carries no breadcrumbs, because that crash's minidump carries them. Breadcrumbs work with or without replay. When both are on, breadcrumbs and screenshots share one clock, so they line up in time.
 
 ```typescript
 import { addBreadcrumb, init } from '@bugsplat/electron';
@@ -407,7 +407,7 @@ init({
 
 ### Breadcrumbs on disk
 
-The main process keeps breadcrumbs in memory and also writes them to a `breadcrumbs` folder in the run's directory, `<userData>/bugsplat/runs/<run id>` (see [Several instances](#several-instances)), so a main-process crash doesn't lose them. A report that the run left behind is sent at a later launch with its breadcrumbs: a main-process crash report carries every breadcrumb the run kept, and a renderer, GPU or utility process crash report carries the breadcrumbs recorded up to the crash.
+The main process keeps breadcrumbs in memory and also writes them to a `bugsplat` folder inside the app's `userData` folder, so a main-process crash doesn't lose them. A main-process crash report, sent at the next launch, carries every breadcrumb the run kept. A renderer, GPU or utility process crash report carries the breadcrumbs recorded up to the crash.
 
 ## Native crashes with replay or breadcrumbs 📤 <a href="#native-crash-uploads" id="native-crash-uploads"></a>
 
@@ -415,28 +415,14 @@ The main process keeps breadcrumbs in memory and also writes them to a `breadcru
 **With replay or breadcrumbs on, a main-process native crash is reported at the next launch, not when it happens.** If the app is never opened again, that crash is never reported. Renderer, GPU and utility process crashes are still sent right away. To have Crashpad upload every native crash right away, without screenshots or breadcrumbs, leave both off, which is the default.
 {% endhint %}
 
-Electron's `crashReporter` can't attach files to a minidump, so with replay or breadcrumbs on, `@bugsplat/electron` uploads minidumps itself. This section applies while native crash reporting and its uploads are on, as they are by default. With `native: false` or `native.uploadToServer: false`, no native crash is uploaded, when it happens or at the next launch.
+Electron's `crashReporter` can't attach files to a minidump, so with replay or breadcrumbs on, `@bugsplat/electron` uploads minidumps itself. It starts `crashReporter` with `uploadToServer: false` and a crash dump folder of its own (`bugsplat-replay` inside `app.getPath('crashDumps')`), and posts each minidump to the same URL and with the same fields Crashpad would have used. With `native: false` or `native.uploadToServer: false`, no native crash is uploaded.
 
-`@bugsplat/electron` starts `crashReporter` with `uploadToServer: false` and a crash dump folder of its own (`bugsplat-replay` inside `app.getPath('crashDumps')`). It posts each minidump to the same URL and with the same fields Crashpad would have used, with the screenshots when replay is on and the breadcrumbs when breadcrumbs are on.
-
-* **Renderer, GPU and utility process crashes** are sent as soon as the minidump is written, with the screenshots taken and the breadcrumbs recorded up to then. If you turned on process-gone reports for `crashed` or `oom` exits, the report for that crash carries no screenshots or breadcrumbs, so they aren't sent twice.
-* **Main-process crashes** are sent at the next launch, a few seconds after the app is ready, with the crashed run's screenshots when replay is on and its breadcrumbs when breadcrumbs are on.
-* **Runs:** each minidump names the run that wrote it in the `bugsplat.run` crash key, and is sent with that run's screenshots and breadcrumbs. A minidump that names no run, such as one written by an earlier version of `@bugsplat/electron`, is sent without them. Minidumps that name their run also carry the id of that run's main process in the `bugsplat.main` crash key, which `@bugsplat/electron` uses to recognize a main-process crash when Electron doesn't name the process type.
-* **Held back until its files are saved:** a minidump is sent only after its run's screenshots and breadcrumbs have been saved for it. If they can't be read or saved yet, the minidump is held back and tried again later, at a later launch if needed, and its run's directory is kept until then. Files saved for a minidump at an earlier launch are sent only for the features that are still on.
-* **Left for a later launch:** a renderer, GPU or utility process minidump whose files weren't saved before the app closed is sent at a later launch with its run's breadcrumbs up to the crash. It carries the run's screenshots unless the app went on taking them for more than a few seconds after the crash. By then they no longer show the crash, so the minidump is sent without them.
-* **Several instances:** an instance never sends another instance's screenshots or breadcrumbs with its minidumps, and it leaves the minidumps of an instance that is still running to that instance. Instances that share a `userData` folder keep one record of which minidumps were sent, how many runs tried each and when the last upload was attempted. Each instance reads the record again before it sends a minidump and before it saves the record. Nothing locks the record, so two instances that send the same minidump from an earlier run at the same time, such as two copies started together, can both send it, and BugSplat then receives that crash twice.
-* **Retries and limits:** each minidump is sent once, unless two instances send the same one at the same time (see **Several instances** above). A minidump is tried in at most 5 runs of the app: each run makes one attempt and, if that fails, two more after 2 and 10 seconds. The run in which a renderer, GPU or utility process crashed counts as the first of the 5. At most 5 minidumps from earlier runs are sent per launch, newest first, and minidumps older than 7 days are not sent.
-* **`native.rateLimit: true`** keeps its meaning: at most one upload is attempted an hour, as with Crashpad. Instances that share a `userData` folder share that hour, unless two of them attempt an upload at the same moment: then each can make one. That attempt isn't retried in the same run, though a failed one can be tried again at a later launch. A minidump that comes up within the hour is not sent.
+* **Renderer, GPU and utility process crashes** are sent as soon as the minidump is written, with the screenshots and breadcrumbs up to the crash.
+* **Main-process crashes** are sent at the next launch, a few seconds after the app is ready, with the crashed run's screenshots and breadcrumbs.
+* **Retries:** a minidump that fails to upload is tried again at later launches, in at most 5 runs of the app. At most 5 minidumps from earlier runs are sent per launch, newest first, and minidumps older than 7 days are not sent.
+* **`native.rateLimit: true`** keeps its meaning: at most one upload is attempted an hour, as with Crashpad, and a minidump that comes up within the hour is not sent.
 * **`beforePost`** doesn't see native crashes, as with Crashpad's own upload.
-
-### Several instances <a href="#several-instances" id="several-instances"></a>
-
-Copies of the app that run at the same time with the same `userData` folder are supported, so you don't need `app.requestSingleInstanceLock()` for replay or breadcrumbs. Nothing locks the record of uploads that instances share, so two instances that act at the same time can both send the same minidump from an earlier run, or both attempt an upload within one hour of `native.rateLimit`. [Native crashes with replay or breadcrumbs](#native-crash-uploads) describes both.
-
-* Each run writes to its own directory, `<userData>/bugsplat/runs/<run id>`, and holds a lock on a file in it while it runs: an exclusively opened file on Windows and macOS, and the process id and start time on Linux.
-* A run that quits removes its directory, unless a minidump from one of its processes is still waiting for its files. Then the directory stays for a later launch.
-* A run that crashed or was killed keeps its directory for the reports it left. At each launch, `@bugsplat/electron` removes the directories of runs that are over, beyond the newest 5, and any that were last written more than 7 days ago.
-* The directory of a run that is still going is never touched.
+* **Several copies of the app** can run at the same time. If two copies start together after a crash, both can send that crash, and BugSplat then receives it twice.
 
 ## Symbols and source maps 🗺️
 
