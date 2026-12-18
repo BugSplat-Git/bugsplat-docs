@@ -27,24 +27,25 @@ With the default settings, the SDK takes one screenshot a second and keeps the l
 
 ### Breadcrumbs
 
-Each entry in the breadcrumbs is one of two kinds:
+Breadcrumbs are one timeline of what happened before the crash. They come from the SDK, from your app's log, and from your code:
 
-* An **event** is recorded by the SDK or by your code. The SDK records events such as a map or scene load, the app losing focus, or a network failure. Your code adds events of its own for steps the log doesn't contain, such as a purchase starting.
-* A **log message** is copied from your app's log, at warning level and above by default.
+* The SDK adds breadcrumbs on its own, at moments such as a map or scene load, the app losing focus, or a network failure.
+* Your app's log warnings and errors are added as breadcrumbs with the category `log`.
+* Your code adds breadcrumbs for steps the log doesn't contain, such as a purchase starting.
 
-Each entry has a message, a category, a level (debug, info, warning, error, or fatal), and optional data. An entry that repeats the one before it is kept once with a repeat count.
+Each breadcrumb has a message, a category, a level (debug, info, warning, error, or fatal), and optional data. A breadcrumb that repeats the one before it is kept once with a repeat count.
 
-The SDK keeps the latest 128 events and the latest 256 log messages apart, so a burst of log messages never pushes events out, and attaches them to a report as one file, `breadcrumbs.bsb`.
+The SDK keeps the latest 256 breadcrumbs, and attaches them to a report as one file, `breadcrumbs.bsb`.
 
 ## Personal data
 
-A replay is a series of screenshots, so it shows whatever your app had on screen: names, chat, account and payment details, and anything a person typed. Breadcrumbs include log messages copied as they are, and log messages can hold names, email addresses, IP addresses, and file paths. An event your code adds carries whatever message and data you give it.
+A replay is a series of screenshots, so it shows whatever your app had on screen: names, chat, account and payment details, and anything a person typed. Breadcrumbs include log messages copied as they are, and log messages can hold names, email addresses, IP addresses, and file paths. A breadcrumb your code adds carries whatever message and data you give it.
 
 Before you turn either feature on:
 
 * **Pause replay on private screens.** Find the screens that show or collect personal data, and pause replay while they are open. No frames are captured while replay is paused, and the frames captured before the pause are kept.
-* **Filter breadcrumbs.** Each SDK can call a function of yours before it keeps an event or a log message. Your function can change the entry or drop it.
-* **Turn off log messages.** If you aren't sure what your app and its libraries log, keep events and leave log messages out.
+* **Filter breadcrumbs.** Each SDK can call a function of yours before it keeps a breadcrumb. Your function can change the breadcrumb or drop it.
+* **Turn off log messages.** If you aren't sure what your app and its libraries log, leave log messages out and keep the other breadcrumbs.
 
 | SDK           | Pause and resume replay | Filter breadcrumbs | Turn off log messages |
 | ------------- | ----------------------- | ------------------ | --------------------- |
