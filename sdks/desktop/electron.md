@@ -266,12 +266,12 @@ init({
 
 | Option           | Default | Description                                                                                                                                            |
 | ---------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `intervalMs`     | `1000`  | Milliseconds between screenshots, at least 100.                                                                                                        |
+| `intervalMs`     | `1000`  | Milliseconds between screenshots, from 100 to 60,000.                                                                                                  |
 | `frameCount`     | `20`    | Screenshots kept, up to 120. The newest replaces the oldest.                                                                                           |
 | `slotCapacityKB` | `96`    | Space for one screenshot, in KB, from 4 to 1024. A screenshot that doesn't fit is saved again at JPEG quality 30, and skipped if it still doesn't fit. |
 | `maxSize`        | `640`   | Screenshots are scaled so their longer side is at most this many pixels, from 64 to 4096, and saved as JPEG at quality 60.                             |
 
-The screenshots take frame count times slot capacity of memory, about 1.9 MB with the defaults, and the same space on disk.
+The screenshots take frame count times slot capacity of memory, about 1.9 MB with the defaults, and the same space on disk. That total is capped at 16 MB, so fewer screenshots are kept when frame count times slot capacity would be larger.
 
 ### How screenshots are taken
 
