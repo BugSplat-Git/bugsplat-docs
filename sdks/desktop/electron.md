@@ -176,35 +176,17 @@ A native crash report contains native frames from the minidump; JavaScript frame
 * **Hang call stacks** require the page to opt in with the `Document-Policy: include-js-call-stacks-in-crash-reports` response header. Hangs of pages without the header aren't reported, and the SDK logs a warning the first time. Pages loaded with `loadFile` (`file://`) can't set headers, so serve your UI from a custom scheme and add the header with the `withJsCallStackPolicy` helper:
 
 ```typescript
-import { app, net, protocol } from 'electron';
-import * as path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { withJsCallStackPolicy } from '@bugsplat/electron';
 
-// Before the app is ready.
-protocol.registerSchemesAsPrivileged([
-    { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } },
-]);
-
-app.whenReady().then(() => {
-    const root = path.join(__dirname, 'renderer');
-    protocol.handle('app', async (request) => {
-        const file = path.resolve(root, `.${decodeURIComponent(new URL(request.url).pathname)}`);
-        const relative = path.relative(root, file);
-        if (relative.startsWith('..') || path.isAbsolute(relative)) {
-            return new Response('Forbidden', { status: 403 });
-        }
-        const response = await net.fetch(pathToFileURL(file).toString());
-        return new Response(response.body, {
-            status: response.status,
-            headers: withJsCallStackPolicy({
-                'content-type': response.headers.get('content-type') ?? 'application/octet-stream',
-            }),
-        });
+protocol.handle('app', async (request) => {
+    const response = await net.fetch(pathToFileURL(fileFor(request.url)).toString());
+    return new Response(response.body, {
+        headers: withJsCallStackPolicy({ 'content-type': 'text/html' }),
     });
-    // ...then load the UI with win.loadURL('app://bundle/index.html') instead of loadFile().
 });
 ```
+
+`fileFor()` stands for your own function that maps the request URL to a file on disk. The README has a [complete example](https://github.com/BugSplat-Git/bugsplat-electron#renderer-hangs) that registers the scheme and serves the files.
 
 * If your renderer is built with React or Angular, keep using [@bugsplat/react](../web/react.md) or [bugsplat-ng](../web/angular.md) for component-tree errors. The renderer client is a `BugSplat` instance, so `@bugsplat/react`'s `ErrorBoundary` can reuse it via `scope={{ getClient }}`.
 
