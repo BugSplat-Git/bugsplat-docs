@@ -81,16 +81,16 @@ Every option below is a field on the `BugSplatOptions` asset, edited in **Edit >
 
 | Option                        | Description |
 | ----------------------------- | ----------- |
-| `CaptureBreadcrumbs`          | Experimental. Keep the most recent breadcrumbs and Unity log messages in memory and attach them to crash, hang, error, and feedback reports. They can contain personal data. `false` by default; the other breadcrumb and log message options below apply only when it is on. See [Breadcrumbs](replay-and-breadcrumbs.md#breadcrumbs). |
-| `BreadcrumbsForSceneChanges`  | Add a breadcrumb when a scene is loaded or unloaded, or the active scene changes. `true` by default. |
-| `BreadcrumbsForLifecycle`     | Add a breadcrumb on focus, pause, resume, and quit. `true` by default. |
-| `BreadcrumbsForLowMemory`     | Add a breadcrumb on a low memory warning. `true` by default. |
-| `BreadcrumbsForScreenChanges` | Add a breadcrumb when the resolution, full screen mode, or orientation changes. `true` by default. |
-| `BreadcrumbsForSlowFrames`    | Add a breadcrumb for a frame longer than `SlowFrameThresholdMs`, at most one every 5 seconds. `true` by default. |
+| `CaptureBreadcrumbs`          | Experimental. Keep the most recent breadcrumbs (events and Unity log messages) in memory and attach them to crash, hang, error, and feedback reports. They can contain personal data. `false` by default; the other breadcrumb and log message options below apply only when it is on. See [Breadcrumbs](replay-and-breadcrumbs.md#breadcrumbs). |
+| `BreadcrumbsForSceneChanges`  | Add an event when a scene is loaded or unloaded, or the active scene changes. `true` by default. |
+| `BreadcrumbsForLifecycle`     | Add an event on focus, pause, resume, and quit. `true` by default. |
+| `BreadcrumbsForLowMemory`     | Add an event on a low memory warning. `true` by default. |
+| `BreadcrumbsForScreenChanges` | Add an event when the resolution, full screen mode, or orientation changes. `true` by default. |
+| `BreadcrumbsForSlowFrames`    | Add an event for a frame longer than `SlowFrameThresholdMs`, at most one every 5 seconds. `true` by default. |
 | `SlowFrameThresholdMs`        | How long a frame takes before it counts as slow. `500` by default, minimum `50`. |
-| `BreadcrumbsForReachability`  | Add a breadcrumb when network reachability changes. `true` by default. |
-| `BreadcrumbsForReports`       | Add a breadcrumb for each C# exception report BugSplat sends, with the exception's type, and its message if your code sent it with `Post`. `true` by default. |
-| `CaptureLogMessages`          | Keep Unity log messages at or above `MinimumLogLevel` with the breadcrumbs. `true` by default. They can contain personal data: turn this off to leave them out, or remove private text with `BugSplatBreadcrumbs.BeforeAdd`. |
+| `BreadcrumbsForReachability`  | Add an event when network reachability changes. `true` by default. |
+| `BreadcrumbsForReports`       | Add an event for each C# exception report BugSplat sends, with the exception's type, and its message if your code sent it with `Post`. `true` by default. |
+| `CaptureLogMessages`          | Keep Unity log messages at or above `MinimumLogLevel` in the breadcrumbs, beside the events. `true` by default. They can contain personal data: turn this off to leave them out, or remove private text with `BugSplatBreadcrumbs.BeforeAdd`. |
 | `MinimumLogLevel`             | The lowest level of Unity log message kept. `Warning` by default. |
 
 #### Replay (experimental) <a href="#replay-options" id="replay-options"></a>
