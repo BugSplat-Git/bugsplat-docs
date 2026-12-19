@@ -6,7 +6,7 @@ description: >-
 
 # MCP Tools
 
-BugSplat's [MCP server](README.md) has fourteen tools. Eight read crash data, one creates a database, one asks BugSplat to process a crash report again, three file defects in your connected issue tracker, and one sets a crash group's status. A fifteenth tool, `get-report-replay-link`, is for the report view that an assistant with MCP Apps support can show for `get-report`: the view calls it to download the replay it plays, and your assistant doesn't call it. Your assistant picks a tool and fills in its arguments from your question, so you rarely type these yourself. This page shows what each tool can answer and how to check the arguments your assistant chose.
+BugSplat's [MCP server](README.md) has tools that read crash data, create a database, ask BugSplat to process a crash report again, file defects in your connected issue tracker, and set a crash group's status. Your assistant picks a tool and fills in its arguments from your question, so you rarely type these yourself. This page shows what each tool can answer and how to check the arguments your assistant chose.
 
 Every tool except `list-databases` and `create-database` takes a `database` argument. Leave it out and the tool reads your default database. Every tool also takes a `format` argument, described under [Output format](#output-format).
 
