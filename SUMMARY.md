@@ -42,6 +42,7 @@
   * [BugSplat for Windows (C++)](sdks/desktop/windows/README.md)
     * [How the Windows Crash Reporter Works](sdks/desktop/windows/how-the-windows-crash-reporter-works.md)
     * [Full Memory Dumps](sdks/desktop/windows/full-memory-dumps.md)
+    * [Windows Replay and Breadcrumbs (experimental)](sdks/desktop/windows/replay-and-breadcrumbs.md)
     * [Easy Anti-Cheat](sdks/desktop/windows/easy-anti-cheat.md)
     * [BugSplat for Windows Dependencies](sdks/desktop/windows/dependencies.md)
     * [BugSplat for Windows Upgrade Guide](sdks/desktop/windows/bugsplat-for-windows-upgrade-guide.md)

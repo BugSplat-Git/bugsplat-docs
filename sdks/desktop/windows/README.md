@@ -225,6 +225,10 @@ None of these problems shows an error in your application. Check them in this or
 * **No crashes arrive from an app with `uiAccess="true"`.** The monitor runs below the app's integrity level and can't write its dumps, so they're captured through WER, which needs `BugSplatWer.dll` registered. `BugSplat.log` says `BugSplat monitor runs at integrity level 0x2000, below this application's 0x3000` when this applies. Reports you send yourself with `GenerateDump` and `PostCrash` aren't captured in such an app; see [Apps with uiAccess](how-the-windows-crash-reporter-works.md#apps-with-uiaccess).
 * **Call stacks show addresses, such as `MyApp+0x12b5`.** The symbols for that application name and version weren't uploaded, or came from a different build. Re-run the upload from step 7 for the build that crashed.
 
+## Replay and Breadcrumbs (experimental)
+
+Attach a timeline of what happened before a crash, and the last frames your application showed. Both are off by default. See [Windows Replay and Breadcrumbs](replay-and-breadcrumbs.md).
+
 ## User Feedback
 
 In addition to crash reporting, BugSplat supports collecting non-crashing user feedback such as bug reports and feature requests. Feedback reports appear in BugSplat with the "User Feedback" type, and reports with the same group are listed together as one crash group.
