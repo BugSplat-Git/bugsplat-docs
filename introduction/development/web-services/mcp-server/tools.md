@@ -6,9 +6,26 @@ description: >-
 
 # MCP Tools
 
-BugSplat's [MCP server](README.md) has tools that read crash data, create a database, ask BugSplat to process a crash report again, file defects in your connected issue tracker, and set a crash group's status. Your assistant picks a tool and fills in its arguments from your question, so you rarely type these yourself. This page shows what each tool can answer and how to check the arguments your assistant chose.
+BugSplat's [MCP server](README.md) has tools that read crash data, create a database, ask BugSplat to process a crash report again, file defects in your connected issue tracker, and set a crash group's status. Four more tools open an [interactive view](#views) in assistants that support it. Your assistant picks a tool and fills in its arguments from your question, so you rarely type these yourself. This page shows what each tool can answer and how to check the arguments your assistant chose.
 
-Every tool except `list-databases` and `create-database` takes a `database` argument. Leave it out and the tool reads your default database. Every tool also takes a `format` argument, described under [Output format](#output-format).
+Every tool except `list-databases` and `create-database` takes a `database` argument. Leave it out and the tool reads your default database. Every tool except the four `show-` tools also takes a `format` argument, described under [Output format](#output-format).
+
+## Views
+
+In an assistant that supports [MCP Apps](https://modelcontextprotocol.io/extensions/client-matrix), such as Claude or ChatGPT, four tools open an interactive view in the conversation:
+
+| Tool | View | Try asking |
+| ---- | ---- | ---------- |
+| [`show-dashboard`](#show-dashboard) | Crash volume, top crash groups, crash statuses, and recent crashes, like the Dashboard page | "Show me the dashboard for the last 30 days" |
+| [`show-summary`](#show-summary) | A table of crash groups with a volume chart, like the Summary page | "Show me the open crash groups in MyGame 2.1" |
+| [`show-report`](#show-report) | One crash report with its replay, breadcrumbs, and call stack, like the Crash page | "Show me crash 1234" |
+| [`show-stack-explorer`](#show-stack-explorer) | Every call path in a crash group, like the Stack Explorer page | "Show me the Stack Explorer for group 1232" |
+
+The other tools return data for your assistant to read and don't open a view. Your assistant can look up several crashes to answer a question, and the conversation stays text until you ask to see something. If you expected a view and got text, ask your assistant to show it to you.
+
+Each view has a link that opens the same page in BugSplat, and buttons that ask your assistant about what you are looking at. Changing the date range, a filter, or the sort order in a view changes nothing in BugSplat. Two controls do change data: the status menu in the Summary view sets a crash group's status, and **Reprocess** in the report view asks BugSplat to process the report again.
+
+An assistant without MCP Apps support can still call a `show-` tool. It gets a short summary and a link to the page in BugSplat.
 
 ## Example questions
 
@@ -93,6 +110,28 @@ Lists crash reports, newest first. Each report shows its id, crash time, applica
 | sortBy | string | `date`: newest crash time first (default). `id`: highest crash id first. |
 | sortOrder | string | `asc` or `desc`, to reverse the direction `sortBy` implies |
 
+## get-dashboard
+
+Returns how a database is doing over a period, as the Dashboard page shows it: the reports received and the change from the previous period of the same length, the trend, the average per day, the reports rejected by rate limits, the time since the last crash, the number of crashes by status, the six crash groups with the most crashes, and the five newest crashes.
+
+Without dates, the period is the last 7 days, including today. A period can be at most 366 days. Report counts cover whole UTC days, or whole hours when the period is a day or less. With `"format": "json"`, the result also has the number of reports for each day or hour.
+
+| Argument | Type | Description |
+| -------- | ---- | ----------- |
+| database | string | Database to read |
+| application | string | Count only this application. Use its exact name. |
+| version | string | Count only this version. Use the exact version. |
+| startDate | string | Start of the period. Defaults to 7 days ending with `endDate`. |
+| endDate | string | End of the period. Defaults to now. |
+
+`application` and `version` limit everything except the time since the last crash, which is always for the whole database.
+
+## show-dashboard
+
+Opens the Dashboard [view](#views): the numbers `get-dashboard` returns, with a chart of reports per day or hour, the top crash groups, and the recent crashes. A menu changes the date range.
+
+`show-dashboard` takes the same arguments as [`get-dashboard`](#get-dashboard), except `format`.
+
 ## get-report
 
 Returns one crash report in full: its metadata, platform, exception, crash group and the group's status, linked defects, comments, custom attributes, the stack frames of the crashing thread (up to 100), and the report's event history.
@@ -114,6 +153,15 @@ The Replay line and the Breadcrumbs section are experimental and may change. Bre
 | id<mark style="color:red;">\*</mark> | integer | Crash id, from `list-reports` or `get-group` |
 | database | string | Database to read |
 | modules | string | `missing`, the default, lists the modules that have missing symbols and stack frames. `all` lists every module. |
+
+## show-report
+
+Opens the report [view](#views): the report's details, the modules with missing symbols, the stack frames of the crashing thread, and the replay and breadcrumbs when the report has them. **Ask about this moment** sends your assistant the point where you paused the replay and the breadcrumbs up to it.
+
+| Argument | Type | Description |
+| -------- | ---- | ----------- |
+| id<mark style="color:red;">\*</mark> | integer | Crash id, from `list-reports` or `get-group` |
+| database | string | Database to read |
 
 ## get-report-replay
 
@@ -166,6 +214,12 @@ Lists crash groups with their crash and user counts, first and last report times
 | sortBy | string | `crashes`: most crashes first (default). `users`: most affected users first. `newest`: most recent last report first. `oldest`: earliest first report first. |
 | sortOrder | string | `asc` or `desc`, to reverse the direction `sortBy` implies |
 
+## show-summary
+
+Opens the Summary [view](#views): a table of crash groups with each group's status, crashes, affected users, first and last report, linked defect, and notes, and a chart of reports per day for the groups you select. You can filter, sort, and page through the table, and set a group's status from it.
+
+`show-summary` takes the same arguments as [`list-groups`](#list-groups), except `format`.
+
 ## get-group
 
 Returns one crash group: its crash and user counts, first and last report times, status, support response, comments, linked defects, most recent reports, and event history.
@@ -175,6 +229,32 @@ Returns one crash group: its crash and user counts, first and last report times,
 | stackKeyId<mark style="color:red;">\*</mark> | integer | Crash group id, from `list-groups` |
 | database | string | Database to read |
 | pageSize | integer | Number of recent reports to include, 1 to 100. Defaults to 5. |
+
+## explore-stacks
+
+Returns every call path in a crash group, as the [Stack Explorer](../../stack-explorer.md) page shows them. The group's call stacks are merged into one tree from the top frame down, so you can see which callers are behind most of its crashes. The result gives each call path's crashes, its share of the group, and its distinct stacks, then ranks the heaviest call paths.
+
+| Argument | Type | Description |
+| -------- | ---- | ----------- |
+| stackKeyId<mark style="color:red;">\*</mark> | integer | Crash group id, from `list-groups` |
+| database | string | Database to read |
+| startDate | string | Count only crashes reported after this date |
+| endDate | string | Count only crashes reported before this date |
+| search | string | List the frames whose function name contains this text (not case-sensitive), with the path to each |
+
+With `"format": "json"`, the result has only the group's counts, dates, and links, without the call paths.
+
+## show-stack-explorer
+
+Opens the Stack Explorer [view](#views): the crash group's call paths as a treemap and a tree, with search, a depth control, and a date range menu. Select a frame to open its crashes in BugSplat or to ask your assistant about them.
+
+| Argument | Type | Description |
+| -------- | ---- | ----------- |
+| stackKeyId<mark style="color:red;">\*</mark> | integer | Crash group id, from `list-groups` |
+| database | string | Database to read |
+| startDate | string | Count only crashes reported after this date |
+| endDate | string | Count only crashes reported before this date |
+| search | string | Mark the frames whose function name contains this text (not case-sensitive) |
 
 ## list-versions
 
@@ -325,7 +405,7 @@ Each list tool has its own `sortBy` values, listed in its table. Every `sortBy` 
 
 ## Output format
 
-Every tool takes an optional `format` argument: `text`, the default, or `json`. With `json`, a tool returns the same data as one JSON document that a script can parse. `reprocess-report` called with `"format": "json"` returns:
+Every tool except the four `show-` tools takes an optional `format` argument: `text`, the default, or `json`. With `json`, a tool returns the same data as one JSON document that a script can parse. [`explore-stacks`](#explore-stacks) and [`get-dashboard`](#get-dashboard) are the exceptions: their JSON differs from the text as their sections describe. `reprocess-report` called with `"format": "json"` returns:
 
 ```json
 {"database":"fred","id":5,"queued":true,"force":false}

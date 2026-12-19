@@ -21,6 +21,8 @@ The first time your assistant connects, your browser opens BugSplat's sign-in pa
 
 The server's tools list and read crash reports, crash groups, versions, and symbol files. One tool asks BugSplat to process a crash report again after you upload its symbols, three file a crash group as a defect in your connected issue tracker or manage that link, and one marks a crash group fixed or sets its other statuses. [MCP Tools](tools.md) lists each tool's arguments, the filter syntax, the JSON output format, and example questions.
 
+In an assistant that supports MCP Apps, such as Claude or ChatGPT, BugSplat can also open in the conversation. Ask to see the Dashboard, your crash groups, a crash report, or the Stack Explorer, and your assistant shows an interactive version of that page. See [Views](tools.md#views).
+
 {% hint style="info" %}
 API and MCP access is included on every plan. On the Free plan, access is rate limited. See [Plans and Billing Overview](../../../../administration/billing/plans-and-billing-guide.md).
 {% endhint %}

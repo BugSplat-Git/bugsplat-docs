@@ -130,7 +130,7 @@ An AI assistant connected to our [MCP server](web-services/mcp-server/README.md)
 * `get-report` adds a **Breadcrumbs** section when the report has breadcrumbs: up to 50 of the latest breadcrumbs, oldest first, each with its seconds before the end of the session, level, category, message, and data. `(x3)` after a breadcrumb means the breadcrumb was recorded three times in a row.
 * [`get-report-replay`](web-services/mcp-server/tools.md#get-report-replay) returns the replay's frames as JPEG images, oldest first, so your assistant can look at what was on screen. Frames come a page at a time, and the `start` argument is the index of the first frame to return.
 
-In an assistant that shows MCP Apps views, such as Claude or ChatGPT, `get-report` can also show the report in the conversation, with the replay and its breadcrumbs side by side.
+In an assistant that shows MCP Apps views, such as Claude or ChatGPT, ask to see a crash and [`show-report`](web-services/mcp-server/tools.md#show-report) shows the report in the conversation, with the replay and its breadcrumbs side by side.
 
 ## Supported SDKs
 
