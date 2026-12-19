@@ -79,7 +79,7 @@ Click the frame, and you can control the player from the keyboard:
 | Home, End               | Go to the first or last frame  |
 | Escape                  | Close the expanded player      |
 
-The card's header shows how many frames the recording has, and a **Download recording** menu with two choices:
+The card's header shows how many frames the recording has, and a **Download** menu with two choices:
 
 | Choice                     | What you get |
 | -------------------------- | ------------ |
@@ -110,7 +110,7 @@ bugsplat reports replay 42 --format frames                # writes crash-42-repl
 bugsplat reports replay --file report.zip -o replay.html  # reads a crash report archive (.zip) or a replay.bsr on disk
 ```
 
-The page uses the same player as **Download recording** on the Crash page, without the breadcrumbs list, and makes no network requests. The command replaces an existing page or folder of frames only when you pass `--force`. With `--json`, the command also prints the number of frames and the times of the first and last frame.
+The page uses the same player as the Replay card's **Download** menu on the Crash page, without the breadcrumbs list, and makes no network requests. The command replaces an existing page or folder of frames only when you pass `--force`. With `--json`, the command also prints the number of frames and the times of the first and last frame.
 
 `bugsplat reports breadcrumbs` prints the breadcrumbs, oldest first, one line per breadcrumb:
 
