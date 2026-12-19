@@ -159,6 +159,40 @@ bugsplat.CrashDialogLinkDomains = new[] { "example.com" };
 
 See [Crash Dialog Branding](../../education/how-tos/customize-the-crash-dialog.md) for every setting, how to preview a theme, and the rules for links.
 
+### Replay and Breadcrumbs (experimental)
+
+A report can carry two files that show what happened before it: breadcrumbs, one timeline of messages your code adds, and replay, the last frames your application showed. Both are off by default, need version 9.11.0 or newer of the package, and work with or without each other. Their API and file formats may change. BugSplat keeps them in memory and uploads nothing unless a report is sent.
+
+{% hint style="warning" %}
+**Breadcrumbs and replay can contain personal data.** Messages are copied as they are, and frames show whatever your application captured. Check what you add, and stop adding frames while a screen shows passwords, chat, or account or payment details.
+{% endhint %}
+
+Turn breadcrumbs on once, then add them from any thread. Nothing is recorded automatically. To keep your log messages, add them with the category `log`:
+
+```csharp
+bugsplat.SetBreadcrumbs(true);
+
+bugsplat.AddBreadcrumb("Opened inventory");
+bugsplat.AddBreadcrumb("store", BreadcrumbLevel.Warning, "Purchase failed",
+    new Dictionary<string, object> { ["sku"] = "gems_100", ["attempt"] = 2 });
+bugsplat.AddBreadcrumb("log", BreadcrumbLevel.Error, "Device lost");
+```
+
+BugSplat never captures the screen. For a replay, your application captures each frame, encodes it as JPEG, and passes it to BugSplat about once a second:
+
+```csharp
+bugsplat.ReplayBegin(); // keeps the latest 20 frames of up to 96 KiB each
+
+// Each time you capture a frame:
+long capturedAt = BugSplat.SessionClockUs();
+// Capture the frame and encode it as a JPEG byte[], then:
+bugsplat.ReplayAddFrame(jpeg, width, height, capturedAt);
+```
+
+`ReplayAddFrame` returns `false` when there is no recording, or when the frame is too large. Call `ReplayEnd` to stop recording and leave the replay out of later reports.
+
+The limits and the `ReplayBegin` arguments are the same as in C++. See [Windows Replay and Breadcrumbs](windows/replay-and-breadcrumbs.md#limits) for both, and [Replay and Breadcrumbs](../../introduction/development/replay-and-breadcrumbs.md) for where they appear in BugSplat.
+
 ### Symbols
 
 BugSplat symbolicates your crashes from the symbol files you upload, which is why your application doesn't need to ship its `.pdb` files. After each build, upload every `.exe`, `.dll`, and `.pdb` your application ships with [symbol-upload](../../introduction/development/working-with-symbol-files/upload-symbols-with-symbol-upload.md), using the same database, application name, and version you pass to `new BugSplat(...)`. That includes `BugSplatDotNet.pdb`, BugSplat's native PDBs, and the native PDBs of any C++ libraries you call, so mixed C#/C++ call stacks are symbolicated on both sides.
@@ -244,6 +278,7 @@ The [MyDotNetFrameworkHostCrasher](../../introduction/getting-started/posting-a-
 | `string User`, `Email`, `Key`, `Description`, `Notes`                                                 | Default values stamped on every report.                                                                                                                                                                                                                                                                                                                            |
 | `void SetAttribute(string name, string value)`                                                        | Adds a custom attribute to every report.                                                                                                                                                                                                                                                                                                                           |
 | `bool AddAttachment(string filePath)`                                                                 | Attaches a file to every report.                                                                                                                                                                                                                                                                                                                                   |
+| `SetBreadcrumbs`, `AddBreadcrumb`, `ReplayBegin`, `ReplayAddFrame`, `ReplayEnd`, `static long SessionClockUs()` | Experimental. See [Replay and Breadcrumbs](bugsplat-for-dot-net.md#replay-and-breadcrumbs-experimental). |
 | `bool QuietMode`                                                                                      | Set to `true` to suppress the crash dialog; reports are still uploaded.                                                                                                                                                                                                                                                                                            |
 | `string[] CrashDialogLinkDomains`                                                                     | The domains, and their subdomains, that links in the crash dialog's text may open, for example `new[] { "example.com" }`. Only `https` links work. By default no domain is allowed, and links are shown as plain text. See [Links in the Dialog](../../education/how-tos/customize-the-crash-dialog.md#links-in-the-dialog).                                       |
 | `MiniDumpType MiniDumpType`                                                                           | The minidump type for crash reports and `Post`. The default, `MiniDumpType.Normal`, is enough for BugSplat to name the managed frames. Larger types, such as `WithPrivateReadWriteMemory` or `WithFullMemory`, are written only when [full memory dumps](windows/full-memory-dumps.md) are enabled for your database; otherwise BugSplat writes a normal minidump. |
