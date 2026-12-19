@@ -69,6 +69,7 @@
     * [Customizing the Crash Report Client](sdks/game-development/unreal-engine/customizing-the-crash-report-client.md)
   * [Unity](sdks/game-development/unity.md)
     * [Unity on Windows](sdks/game-development/unity/windows.md)
+    * [Unity CoreCLR](sdks/game-development/unity/coreclr.md)
     * [Unity on macOS](sdks/game-development/unity/macos.md)
     * [Unity on iOS](sdks/game-development/unity/ios.md)
     * [Unity on Android](sdks/game-development/unity/android.md)
