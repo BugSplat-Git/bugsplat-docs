@@ -291,6 +291,23 @@ void ClearAttachments();
 
 ***
 
+### Breadcrumbs and Replay (experimental)
+
+[Windows Replay and Breadcrumbs](replay-and-breadcrumbs.md) explains these calls, their limits, and their C API equivalents.
+
+```cpp
+bool SetBreadcrumbs(bool enabled, unsigned int slots = 0);
+bool AddBreadcrumb(const wchar_t* message);
+bool AddBreadcrumb(const wchar_t* category, BugSplatBreadcrumbLevel level, const wchar_t* message, const wchar_t* dataJson = nullptr);
+
+bool ReplayBegin(unsigned int slotCount = 0, unsigned int slotCapacity = 0, unsigned int intervalMs = 0,
+                 unsigned int maxWidth = 0, unsigned int maxHeight = 0);
+bool ReplayAddFrame(const void* jpeg, size_t size, unsigned int width, unsigned int height, long long captureTimeUs = 0);
+void ReplayEnd();
+
+static long long SessionClockUs();
+```
+
 ### User Feedback
 
 #### PostFeedback
