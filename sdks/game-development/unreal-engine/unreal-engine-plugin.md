@@ -1,7 +1,7 @@
 # Unreal Engine Plugin
 
 {% hint style="danger" %}
-The symbol-upload step in this plugin is designed for developer evaluation only! Do not release builds with Client ID and Client Secret in DefaultEngine.ini. Instead, configure an explicit [symbol-upload](https://github.com/BugSplat-Git/symbol-upload) step as part of your production build pipeline.
+The symbol-upload step in this plugin is designed for developer evaluation only! Do not release builds with Client ID and Client Secret in DefaultEngine.ini. Instead, upload symbols with the [BugSplat CLI](../../../introduction/development/working-with-symbol-files/upload-symbols-with-the-bugsplat-cli.md) as a step in your production build pipeline. Create the pair with the **symbols** scope, which can only upload symbols.
 {% endhint %}
 
 ### 🏗 Installation
@@ -37,7 +37,11 @@ BugSplat leverages Unreal's `CrashReportClient` to provide crash reporting for W
 
 To configure `CrashReportClient` to post to BugSplat, the `DataRouterUrl` value needs to be added to `DefaultEngine.ini`. The `bugsplat-unreal` plugin automatically updates the value for `DataRouterUrl` when the `Update Engine DataRouterUrl` option is enabled. Please note the `DataRouterUrl` value is global and is shared across all packaged builds created by the affected engine. To override the `DataRouterUrl` value a package build uses, you may optionally use the `Update Packaged Game INI` button under the `Tools` section.
 
-In order to get function names and line numbers in crash reports, you'll need to upload your game's `.exe`, `.dll`, and `.pdb` files. To upload debug symbols for each build, ensure that the `Enable Automatic Symbol Uploads` option is selected. When selected, a script to execute [symbol-upload](https://github.com/BugSplat-Git/symbol-upload) will be added to the `PostBuildSteps` field in `BugSplat.uplugin`. The symbol upload script will run automatically when your game is built.
+In order to get function names and line numbers in crash reports, you'll need to upload your game's `.exe`, `.dll`, and `.pdb` files. To upload debug symbols for each build, ensure that the `Enable Automatic Symbol Uploads` option is selected. When selected, the plugin writes a script that runs `bugsplat symbols upload` from the [BugSplat CLI](../../../introduction/development/working-with-symbol-files/upload-symbols-with-the-bugsplat-cli.md), and the script runs automatically when your game is built. The plugin downloads the BugSplat CLI version it needs before the build.
+
+{% hint style="info" %}
+Plugin versions before 2.0.0 used the [symbol-upload](https://github.com/BugSplat-Git/symbol-upload) tool. After upgrading, change any BugSplat setting in Project Settings (for example, toggle `Enable Automatic Symbol Uploads` off and on) so the plugin rewrites its upload script. Until then, symbol uploads are skipped with a warning.
+{% endhint %}
 
 **macOS**
 
@@ -55,6 +59,8 @@ To enable crash reporting, ensure the `Enable iOS Crash Reporting` and `Enable A
 
 **iOS**
 
+iOS crash reporting needs Unreal Engine 5.3 or newer, with the modern Xcode workflow (`bUseModernXcode`) that 5.3 turned on by default. For iOS games on Unreal Engine 5.2 or older, or on a newer version with that workflow turned off, use [version 1.10.0](https://github.com/BugSplat-Git/bugsplat-unreal/releases/tag/v1.10.0) of the plugin.
+
 {% hint style="warning" %}
 The Unreal iOS project's build process includes a `Build Phase called Generate dSYM for archive, and strip`, which executes after the Unreal PostBuildSteps. However, this Build Phase must complete before the `dSYM` file (debug symbols) is generated. Due to this timing, BugSplat cannot upload the `dSYM` immediately during the initial build. Instead, BugSplat will upload the `dSYM` during the next incremental build in Xcode. Alternatively, you can follow the [example](https://github.com/BugSplat-Git/bugsplat-apple/blob/main/Symbol_Upload_Examples/Build-Phase-symbol-upload.sh) in our bugsplat-apple repo to configure a custom Build Phase for symbol uploads.
 {% endhint %}
@@ -70,6 +76,12 @@ To get function names and line numbers in your iOS crash reports, please make th
 Note that sometimes iOS applications won't crash while the USB cable is connected. If this happens, disconnect the USB cable and re-run the application to trigger a crash.
 
 **Android**
+
+On Android 12 and later, a native crash is sent the next time the game is launched, so a crash isn't sent until the player opens the game again. The report carries the log, replay and breadcrumbs of the run that crashed. The plugin keeps these files for the last five runs, so a crash that still can't be sent after more launches than that arrives without them. Attachments past 20 MB in total are skipped. On Android 8–11, crashes are captured and sent at crash time.
+
+{% hint style="info" %}
+Unreal writes its log to shared storage by default, where a game built for a current Android SDK can't write, so reports arrive without the log. To include it, turn on `Use ExternalFilesDir for UnrealGame files?` in the Android project settings. Shipping builds have no log unless you enable logging for them. Replay and breadcrumbs don't depend on this setting.
+{% endhint %}
 
 {% hint style="warning" %}
 Code is aggressively optimized when building for Android. Oftentimes, Unreal's build process optimizes away code that generates simple errors used in testing. To test a null pointer dereference, you can add the `volatile` keyword to work around compiler optimizations.
@@ -341,7 +353,7 @@ UBugSplatReplay::Pause();
 UBugSplatReplay::Resume();
 ```
 
-Replay is attached on Windows (Unreal Engine 5.6 and newer), macOS and Linux (5.8 and newer), Android and iOS. On iOS the report is sent at the next launch, with the replay from the run that crashed. For the settings, ensure reports and custom crash handling, see the full [Replay and Breadcrumbs](replay-and-breadcrumbs.md) documentation.
+Replay is attached on Windows (Unreal Engine 5.6 and newer), macOS and Linux (5.8 and newer), Android and iOS. On iOS, and on Android 12 and later, the report is sent at the next launch, with the replay from the run that crashed. For the settings, ensure reports and custom crash handling, see the full [Replay and Breadcrumbs](replay-and-breadcrumbs.md) documentation.
 
 #### Breadcrumbs (experimental)
 
@@ -376,7 +388,7 @@ Run your application and submit a crash report.
 
 On Desktops, submit a crash report via the Unreal CrashReportClient dialog that appears at crash time. We have developed a handy guide on how you can customize the Unreal CrashReportClient dialog that is available [here](https://blog.bugsplat.com/customizing-the-unreal-engine-crash-report-client/).
 
-On iOS, after a crash occurs, restart the game and tap the `Send Report` option when prompted. On Android, crashes are submitted automatically at crash time.
+On iOS, after a crash occurs, restart the game and tap the `Send Report` option when prompted. On Android, crashes are submitted automatically: at crash time on Android 8–11, and the next time the game is launched on Android 12 and later.
 
 Once you've submitted a crash report, navigate to the [Crashes](https://app.bugsplat.com/v2/crashes) page. On the Crashes page, click the link in the ID column.
 
@@ -457,6 +469,8 @@ The full `PostFeedback` signature:
 | `Email`            | No       | Email of the person submitting                        |
 | `AppKey`           | No       | Application key                                       |
 | `CustomAttributes` | No       | Key-value pairs merged with crash context attributes  |
+
+The plugin also sends the OS version and architecture, such as `macOS 27.2.1 (26B131) arm64`, which BugSplat shows as the report's Environment.
 
 #### Handling completion (C++)
 
