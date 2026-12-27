@@ -8,13 +8,13 @@ A reference client implementation can be found in our [@bugsplat/js-api-client](
 
 To authenticate via OAuth2 client credentials, you will need to create a Client ID and Client Secret pair on the [OAuth Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page. When prompted, enter an application name and choose a desired scope.
 
-BugSplat scopes are hierarchical (not composable), and the available choices are either **symbols** or **restricted**. The only operation allowed by the **symbols** scope is [symbol upload](../working-with-symbol-files/upload-symbols-with-symbol-upload.md). The **restricted** scope provides read-only access to the [Charting](api/charting.md), [Crash](api/crash.md), [Crashes](api/crashes.md), [Summary](api/crash-groups.md#summary), [Versions](api/versions.md), and [Key Crash](api/crash-groups.md#key-crash) APIs
+BugSplat scopes are hierarchical (not composable), and the available choices are either **symbols** or **restricted**. The only operation allowed by the **symbols** scope is [symbol upload](../working-with-symbol-files/upload-symbols-with-symbol-upload.md). The **restricted** scope can read the [Charting](api/charting.md), [Crash](api/crash.md), [Crashes](api/crashes.md), [Summary](api/crash-groups.md#summary), [Versions](api/versions.md), [Key Crash](api/crash-groups.md#key-crash), and [Events](api/events.md) APIs, and it can [add a comment](api/events.md#add-comment) to a crash or a crash group.
 
 <figure><img src="../../../.gitbook/assets/oauth-scopes.gif" alt="Adding a New Application"><figcaption><p>Adding a New Application</p></figcaption></figure>
 
 Copy the Client ID and Client Secret to a secure location. Once you've dismissed the dialog, the Client Secret will not be displayed again.
 
-Each Client ID and Client Secret pair belongs to one database. Access tokens issued for it can only read or upload to that database. If you work with several databases, create a client for each one, or create them in bulk with the [Manage Clients](oauth2.md#manage-clients) endpoints below.
+Each Client ID and Client Secret pair belongs to one database. Access tokens issued for it only work with that database. If you work with several databases, create a client for each one, or create them in bulk with the [Manage Clients](oauth2.md#manage-clients) endpoints below.
 
 #### Authorize
 
