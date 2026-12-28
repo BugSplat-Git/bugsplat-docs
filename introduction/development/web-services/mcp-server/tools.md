@@ -6,7 +6,7 @@ description: >-
 
 # MCP Tools
 
-BugSplat's [MCP server](README.md) has tools that read crash data, create a database, ask BugSplat to process a crash report again, file defects in your connected issue tracker, and set a crash group's status. Your assistant picks a tool and fills in its arguments from your question, so you rarely type these yourself. This page shows what each tool can answer and how to check the arguments your assistant chose.
+BugSplat's [MCP server](README.md) has tools that read crash data, create a database, ask BugSplat to process a crash report again, file defects in your connected issue tracker, set a crash group's status, and post comments. Your assistant picks a tool and fills in its arguments from your question, so you rarely type these yourself. This page shows what each tool can answer and how to check the arguments your assistant chose.
 
 Every tool except `list-databases` and `create-database` takes a `database` argument. Leave it out and the tool reads your default database. Every tool also takes a `format` argument, described under [Output format](#output-format).
 
@@ -250,6 +250,19 @@ Sets a crash group's status: `open`, `fixed`, `regression`, or `ignored`. The we
 | stackKeyId | integer, required | Crash group to update |
 | status | string, required | `open`, `fixed`, `regression`, or `ignored` |
 | database | string | Database the crash group is in |
+
+## post-comment
+
+Adds a comment to a crash report or to a crash group, as the comment box on those pages in BugSplat does. Use it to keep what your assistant found, such as the cause of a crash, where your team will see it. Comment on the crash group when the finding holds for every report in it.
+
+The comment is posted under your name and ends with the line `— Posted via BugSplat MCP (client name)`, where the client name is the app your assistant runs in, so your team can tell it from a comment a person typed. `get-report` and `get-group` list the comment with the other events. The tools can't edit or delete a comment.
+
+| Argument | Type | Description |
+| -------- | ---- | ----------- |
+| message | string, required | The comment, in Markdown, up to 60,000 bytes |
+| id | integer | Crash report to comment on. Give either `id` or `stackKeyId`, not both. |
+| stackKeyId | integer | Crash group to comment on |
+| database | string | Database the crash report or crash group is in |
 
 ## Filters
 
