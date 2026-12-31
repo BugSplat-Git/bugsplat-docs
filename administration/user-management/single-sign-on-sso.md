@@ -60,10 +60,18 @@ After a user logs into BugSplat, you can view their updated access rules on the 
 
 To update the SSO Groups for a database, the current user must be a member of the specified 'Admin Group'.  This helps to prevent lockout during  SSO configuration. &#x20;
 
-### Skipping the BugSplat Login Dialog
+### Direct Sign-In Link
 
-SSO users can avoid the standard BugSplat login dialog (and thus avoid entering their email address) by saving a link with the following form:
+SSO users can skip the standard BugSplat login dialog (and thus avoid entering their email address) by saving a link with the following form:
 
-`https://cognito.bugsplat.com/oauth2/authorize?response_type=code&client_id=2cto7q004s89cid304op4sfc&redirect_uri=https%3A%2F%2Fapp.bugsplat.com%2Fcognito%2Fredirect.php&identity_provider={your corporate domain}&scope=openid`
+`https://app.bugsplat.com/cognito/login?idp={your identity provider name}`
 
-Replace {your corporate domain} with the domain name of your organization e.g. `acme.com`
+Replace {your identity provider name} with the name BugSplat support assigned to your identity provider when SSO was configured, e.g. `Acme.com`. Contact support@bugsplat.com if you don't know it.
+
+The link sends users straight to your identity provider. If the name isn't recognized, users see the standard BugSplat login dialog instead.
+
+### Contractors and Partners
+
+The standard login dialog chooses an identity provider from the domain of the email address a user enters. BugSplat support registers your email domains with your identity provider when SSO is configured, and can add more on request.
+
+Some users in your identity provider may have an email domain that can't be registered to it, such as contractors or partners whose company has its own BugSplat SSO integration. A domain can be registered to only one identity provider. These users should always sign in with your direct sign-in link, which works for any user in your identity provider, whatever their email domain.

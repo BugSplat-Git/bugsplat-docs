@@ -33,7 +33,7 @@ At BugSplat, our diverse login methods cater to user preferences, ensuring a smo
     * Type in your corporate email.
     * Hit the "Sign in" button.
     * You will be asked for your corporate credentials if you aren't currently authenticated.
-    *
+  * **Direct link**: Your organization can share a [direct sign-in link](single-sign-on-sso.md#direct-sign-in-link) that skips this page and goes straight to your corporate sign-in.
   * **Troubleshooting**: Having hiccups along the way? Don't hesitate to reach out to our tech support team (support@bugsplat.com).
   * **Interested in adding SSO to your account?:**  Learn more [here](single-sign-on-sso.md).
 
